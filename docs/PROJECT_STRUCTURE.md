@@ -66,12 +66,12 @@ Trên Windows dùng `.\build.ps1` (mặc định chạy kiểm thử và build b
 
 Tệp đầu ra:
 
-- `app/build/outputs/apk/debug/ReAllTrans-v3.1.1-debug.apk`
-- `app/build/outputs/apk/release/ReAllTrans-v3.1.1.apk`
+- `app/build/outputs/apk/debug/ReAllTrans-v4.0.0-debug.apk`
+- `app/build/outputs/apk/release/ReAllTrans-v4.0.0.apk`
 
 Bản release được ký bằng khoá riêng của ReAllTrans. `app/build.gradle` đọc cấu hình ký từ `~/.realltrans-keys/signing.properties` (đường dẫn khác thì truyền `-PRELEASE_SIGNING_FILE=...`), hoặc từ các tham số `-P` cùng tên (CI dùng cách này). File này chỉ ReAllTrans đọc; không ghi vào `~/.gradle/gradle.properties`, vì mọi dự án Gradle trên máy đều đọc file đó, cũng không ghi vào `gradle.properties` của repo. Thiếu khoá thì bản release được ký bằng khoá debug và Gradle sẽ cảnh báo; đừng phát hành bản đó.
 
-Từ bản sau 3.1.1, APK chính thức ký bằng chứng chỉ `CN=ReAllTrans, O=TheOverthinkerDev`, SHA-256 `5B:39:3E:B1:87:C5:8C:C8:32:E0:B8:85:10:AB:4E:A0:28:B3:70:02:DE:5D:AC:7E:31:16:C9:D0:A4:84:5C:A0`. Bản 3.1.0 và 3.1.1 ký bằng một khoá debug đã mất, nên người dùng hai bản đó phải gỡ app một lần trước khi cài bản mới.
+Từ bản 4.0.0, APK chính thức ký bằng chứng chỉ `CN=ReAllTrans, O=TheOverthinkerDev`, SHA-256 `5B:39:3E:B1:87:C5:8C:C8:32:E0:B8:85:10:AB:4E:A0:28:B3:70:02:DE:5D:AC:7E:31:16:C9:D0:A4:84:5C:A0`. Bản 3.1.0 và 3.1.1 ký bằng một khoá debug đã mất, nên người dùng hai bản đó phải gỡ app một lần trước khi cài bản mới.
 
 ```properties
 RELEASE_STORE_FILE=C:/Users/<ban>/.realltrans-keys/realltrans-release.jks
