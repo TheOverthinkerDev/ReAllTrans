@@ -19,6 +19,8 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -28,12 +30,12 @@ import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
 import java.util.*
-import kotlin.Comparator
 
 class AppListFragment : Fragment(), SearchableFragment {
 
     private var listview: ListView? = null
     private var loadingIndicator: CircularProgressIndicator? = null
+    private var swipeRefresh: SwipeRefreshLayout? = null
     private var adapter: StableArrayAdapter? = null
 
     private val mainViewModel: MainViewModel by activityViewModels()
@@ -52,6 +54,14 @@ class AppListFragment : Fragment(), SearchableFragment {
         Utils.debugLog("AppListFragment: onViewCreated. Initial ViewModel query: '${mainViewModel.activeSearchQuery.value}'")
         loadingIndicator = view.findViewById(R.id.loading_indicator)
         listview = view.findViewById(R.id.AppsList)
+        swipeRefresh = view.findViewById<SwipeRefreshLayout>(R.id.swipe_refresh)?.apply {
+            setColorSchemeColors(MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
+            setProgressBackgroundColorSchemeColor(
+                MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh)
+            )
+            // Pull down: read the installed apps, the scope and every app's settings again.
+            setOnRefreshListener { loadPackagesAndSetupAdapter(pulled = true) }
+        }
 
         // Companion object property, can be accessed via class name
         AppListFragment.settings = requireActivity().getSharedPreferences("AllTransPref", Context.MODE_PRIVATE)
@@ -86,6 +96,8 @@ class AppListFragment : Fragment(), SearchableFragment {
         super.onResume()
         Utils.debugLog("AppListFragment: onResume.")
         mainViewModel.updateCurrentFragmentType(MainViewModel.FragmentType.APPS)
+        // Settings may have changed on an app's page: put every row in its group again.
+        adapter?.resort()
     }
 
     override fun updateSearchQuery(query: String?) {
@@ -93,11 +105,14 @@ class AppListFragment : Fragment(), SearchableFragment {
         // ViewModel is the source of truth, observer should handle it.
     }
 
-    private fun loadPackagesAndSetupAdapter() {
+    private fun loadPackagesAndSetupAdapter(pulled: Boolean = false) {
         val initialQueryFromViewModel = mainViewModel.activeSearchQuery.value
         Utils.debugLog("AppListFragment: loadPackagesAndSetupAdapter. Initial filter from ViewModel: '$initialQueryFromViewModel'")
-        loadingIndicator?.isVisible = true
-        listview?.isVisible = false
+        // A pull keeps the list on screen under the refresh spinner.
+        if (!pulled) {
+            loadingIndicator?.isVisible = true
+            listview?.isVisible = false
+        }
 
         // Capture a stable context before leaving the main thread. requireContext()
         // inside Dispatchers.IO can crash if the fragment is detached meanwhile.
@@ -121,17 +136,9 @@ class AppListFragment : Fragment(), SearchableFragment {
                     }
                     AppConfig.mode(appContext, pkg) != AppConfig.Mode.NONE
                 }.toHashSet()
-                packages.sortWith(Comparator { a, b ->
-                    val aEnabled = a.packageName in configured
-                    val bEnabled = b.packageName in configured
-                    if (aEnabled && !bEnabled) return@Comparator -1
-                    if (!aEnabled && bEnabled) return@Comparator 1
-                    val labelA = pm.getApplicationLabel(a).toString().lowercase(Locale.getDefault())
-                    val labelB = pm.getApplicationLabel(b).toString().lowercase(Locale.getDefault())
-                    labelA.compareTo(labelB)
-                })
+                val labels = packages.associate { it.packageName to pm.getApplicationLabel(it).toString() }
                 Utils.debugLog("AppListFragment: Loaded ${packages.size} packages in IO thread.")
-                packages
+                Triple(packages, configured, labels)
             }
 
             if (!isAdded || view == null) {
@@ -139,15 +146,23 @@ class AppListFragment : Fragment(), SearchableFragment {
                 return@launch
             }
 
-            Utils.debugLog("AppListFragment: Packages loaded, creating/updating adapter with ${freshLoadedPackages.size} items.")
-            adapter = StableArrayAdapter(uiContext, freshLoadedPackages)
-            listview?.adapter = adapter
-
-            Utils.debugLog("AppListFragment: Applying initial ViewModel filter '$initialQueryFromViewModel' after new adapter set.")
-            adapter?.filter?.filter(initialQueryFromViewModel)
+            val (packages, configured, labels) = freshLoadedPackages
+            Utils.debugLog("AppListFragment: Packages loaded, creating/updating adapter with ${packages.size} items.")
+            val current = adapter
+            if (current != null && listview?.adapter === current) {
+                // Pulled: keep the adapter (and the scroll position), swap its data.
+                current.setPackages(packages, configured, labels, mainViewModel.activeSearchQuery.value)
+            } else {
+                adapter = StableArrayAdapter(uiContext, packages, configured, labels)
+                listview?.adapter = adapter
+                // Rows appear once the (initial) filter has run on the sorted list.
+                Utils.debugLog("AppListFragment: Applying initial ViewModel filter '$initialQueryFromViewModel' after new adapter set.")
+                adapter?.filter?.filter(initialQueryFromViewModel)
+            }
 
             listview?.isVisible = true
             loadingIndicator?.isVisible = false
+            swipeRefresh?.isRefreshing = false
             Utils.debugLog("AppListFragment: loadPackagesAndSetupAdapter finished.")
         }
     }
@@ -163,18 +178,52 @@ class AppListFragment : Fragment(), SearchableFragment {
 
     private inner class StableArrayAdapter(
         context: Context,
-        initialPackages: List<ApplicationInfo>
-    ) : ArrayAdapter<ApplicationInfo>(context, R.layout.list_item, initialPackages) {
+        initialPackages: List<ApplicationInfo>,
+        configured: Set<String>,
+        initialLabels: Map<String, String>
+    ) : ArrayAdapter<ApplicationInfo>(context, R.layout.list_item, ArrayList<ApplicationInfo>()) {
 
-        // originalValues is modified by updateOriginalDataAndFilter
-        private var originalValues: List<ApplicationInfo> = ArrayList(initialPackages)
         private val pm: PackageManager = context.packageManager
         private val inflater: LayoutInflater = LayoutInflater.from(context)
+        private var labels: Map<String, String> = initialLabels
+        // All apps, set-up ones first; the filter shows a subset in the same order.
+        private var originalValues: List<ApplicationInfo> = sorted(initialPackages, configured)
 
-        fun updateOriginalDataAndFilter(newPackages: List<ApplicationInfo>, currentQuery: String?) {
-            Utils.debugLog("StableArrayAdapter: updateOriginalDataAndFilter with ${newPackages.size} packages. Query: '$currentQuery'")
-            this.originalValues = ArrayList(newPackages) // Re-assigning originalValues
-            this.filter.filter(currentQuery)
+        private fun label(app: ApplicationInfo): String =
+            labels[app.packageName] ?: pm.getApplicationLabel(app).toString()
+
+        private fun isSetUp(pkg: String): Boolean =
+            AppConfig.mode(context, pkg) != AppConfig.Mode.NONE || AppConfig.isWaitingForScope(pkg)
+
+        private fun sorted(apps: List<ApplicationInfo>, setUp: Set<String>): List<ApplicationInfo> {
+            val locale = Locale.getDefault()
+            return apps.sortedWith(
+                compareBy<ApplicationInfo> { it.packageName !in setUp }
+                    .thenBy { label(it).lowercase(locale) }
+            )
+        }
+
+        /** New data from a reload (pull to refresh). */
+        fun setPackages(apps: List<ApplicationInfo>, setUp: Set<String>, newLabels: Map<String, String>, query: String?) {
+            labels = newLabels
+            originalValues = sorted(apps, setUp)
+            filter.filter(query)
+        }
+
+        /**
+         * Moves rows to the group matching their current settings (ticked,
+         * unticked, changed on the app's page). Without it a row keeps its old
+         * place and the group headings repeat around it.
+         */
+        fun resort() {
+            val setUp = originalValues.map { it.packageName }.filter { isSetUp(it) }.toHashSet()
+            val resorted = sorted(originalValues, setUp)
+            if (resorted == originalValues) {
+                notifyDataSetChanged()
+                return
+            }
+            originalValues = resorted
+            filter.filter(mainViewModel.activeSearchQuery.value)
         }
 
         override fun getFilter(): Filter {
@@ -191,7 +240,7 @@ class AppListFragment : Fragment(), SearchableFragment {
                     } else {
                         val filteredList = ArrayList<ApplicationInfo>() // Explicit type for clarity
                         for (appInfo in valuesToFilterFrom) {
-                            val appName = pm.getApplicationLabel(appInfo).toString().lowercase(Locale.getDefault())
+                            val appName = label(appInfo).lowercase(Locale.getDefault())
                             val packageName = appInfo.packageName.lowercase(Locale.getDefault())
                             if (appName.contains(filterString) || packageName.contains(filterString)) {
                                 filteredList.add(appInfo)
@@ -241,7 +290,7 @@ class AppListFragment : Fragment(), SearchableFragment {
         private fun inSetUpGroup(position: Int): Boolean? {
             if (position < 0 || position >= count) return null
             val pkg = getItem(position)?.packageName ?: return null
-            return AppConfig.mode(context, pkg) != AppConfig.Mode.NONE || AppConfig.isWaitingForScope(pkg)
+            return isSetUp(pkg)
         }
 
         private fun bindGroup(holder: ViewHolder, row: View, position: Int) {
@@ -301,7 +350,7 @@ class AppListFragment : Fragment(), SearchableFragment {
 
             if (currentAppInfo != null) {
                 val packageName = currentAppInfo.packageName ?: ""
-                val label = pm.getApplicationLabel(currentAppInfo).toString()
+                val label = label(currentAppInfo)
                 val icon = pm.getApplicationIcon(currentAppInfo)
 
                 viewHolder.textView?.text = label
@@ -325,12 +374,12 @@ class AppListFragment : Fragment(), SearchableFragment {
                         // Tick: translate this app once it is in the LSPosed scope. The
                         // row stays ticked ("waiting for approval") until the user
                         // approves; otherwise it unticks itself.
-                        AppConfig.enableTranslation(ctx, pkgName) { notifyDataSetChanged() }
-                        notifyDataSetChanged()
+                        AppConfig.enableTranslation(ctx, pkgName) { resort() }
+                        resort()
                     } else {
                         // Untick: forget the app (asks first, settings are deleted).
                         checkBox.isChecked = true
-                        val label = pm.getApplicationLabel(appInfoFromTag)
+                        val label = label(appInfoFromTag)
                         com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
                             .setTitle(label)
                             .setMessage(R.string.list_clear_confirm)
@@ -339,7 +388,7 @@ class AppListFragment : Fragment(), SearchableFragment {
                                 val appContext = ctx.applicationContext
                                 Thread {
                                     AppConfig.clear(appContext, pkgName)
-                                    android.os.Handler(android.os.Looper.getMainLooper()).post { notifyDataSetChanged() }
+                                    android.os.Handler(android.os.Looper.getMainLooper()).post { resort() }
                                 }.start()
                             }
                             .show()

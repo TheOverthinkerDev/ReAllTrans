@@ -5,6 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Pull down to reload the apps, the LSPosed scope and every app's settings. -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
     <ListView
         android:id="@+id/AppsList"
         android:layout_width="match_parent"
@@ -19,6 +25,8 @@
         android:paddingEnd="16dp"
         android:paddingBottom="24dp"
         android:scrollbarStyle="outsideOverlay" />
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/loading_indicator"
