@@ -59,12 +59,14 @@ Cần JDK 17 và Android SDK có nền tảng `android-37.0` (thư viện libxpo
 ./gradlew :app:assembleRelease
 ```
 
+Trên Windows dùng `.\build.ps1` (mặc định chạy kiểm thử và build bản debug, hoặc truyền task Gradle tuỳ ý). Script chọn JDK 17 và đặt thư mục tạm ngắn để tránh lỗi "Unable to establish loopback connection" của Gradle.
+
 Tệp đầu ra:
 
 - `app/build/outputs/apk/debug/ReAllTrans-v3.1.1-debug.apk`
 - `app/build/outputs/apk/release/ReAllTrans-v3.1.1.apk`
 
-Để ký bản release bằng khoá riêng, khai báo trong `gradle.properties`:
+Để ký bản release bằng khoá riêng, khai báo trong `~/.gradle/gradle.properties` (không ghi vào `gradle.properties` của repo) hoặc truyền bằng `-P`. Thiếu khoá thì bản release được ký bằng khoá debug và Gradle sẽ cảnh báo; đừng phát hành bản đó.
 
 ```properties
 RELEASE_STORE_FILE=/duong/dan/toi/keystore.jks

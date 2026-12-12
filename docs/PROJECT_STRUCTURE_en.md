@@ -59,12 +59,14 @@ Requires JDK 17 and the Android SDK platform `android-37.0` (libxposed/service 1
 ./gradlew :app:assembleRelease
 ```
 
+On Windows, use `.\build.ps1` (runs the unit tests and the debug build by default, or any Gradle tasks you pass). It picks JDK 17 and a short temp folder to avoid Gradle's "Unable to establish loopback connection" error.
+
 Outputs:
 
 - `app/build/outputs/apk/debug/ReAllTrans-v3.1.1-debug.apk`
 - `app/build/outputs/apk/release/ReAllTrans-v3.1.1.apk`
 
-To sign the release with your own key, set these in `gradle.properties`:
+To sign the release with your own key, set these in `~/.gradle/gradle.properties` (not in the repository's `gradle.properties`) or pass them with `-P`. Without a key the release APK is signed with the debug key and Gradle prints a warning; do not publish that build.
 
 ```properties
 RELEASE_STORE_FILE=/path/to/keystore.jks

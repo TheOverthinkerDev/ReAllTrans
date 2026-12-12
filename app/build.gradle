@@ -3,19 +3,19 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    // Se você usa Firebase ou outros serviços que requerem plugins, adicione-os aqui. Por exemplo:
-    // id 'com.google.gms.google-services'
-    // id 'com.google.firebase.crashlytics'
 }
 
+// Release signing comes from ~/.gradle/gradle.properties or -P flags (see docs/PROJECT_STRUCTURE.md).
 def releaseStoreFile = project.findProperty("RELEASE_STORE_FILE")
 def hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
+if (!hasReleaseSigning) {
+    logger.warn("ReAllTrans: no release keystore, the release APK will be signed with the debug key. Do not publish it.")
+}
 
 android {
     signingConfigs {
         if (hasReleaseSigning) {
             publish {
-                // Recomenda-se ler propriedades do gradle.properties para segurança
                 storeFile file(releaseStoreFile)
                 storePassword project.property("RELEASE_STORE_PASSWORD")
                 keyAlias project.property("RELEASE_KEY_ALIAS")
@@ -85,7 +85,6 @@ kotlin {
 }
 
 dependencies {
-    // Use a versão do Kotlin definida no build.gradle do projeto
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     implementation 'androidx.core:core-ktx:1.17.0'
 
@@ -118,32 +117,4 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // Real org.json for JVM unit tests (android.jar only has stubs)
     testImplementation 'org.json:json:20240303'
-}
-
-// Suas tasks customizadas
-afterEvaluate {
-    installDebug.doLast {
-//        updateVirtualXposedAPP.exec()
-//        clearLog.exec()
-//        rebootVirtualXposedAPP.exec()
-//        launchVirtualXposedAPP.exec()
-    }
-}
-
-tasks.register('updateVirtualXposedAPP', Exec) {
-    def pkg = android.defaultConfig.applicationId
-    commandLine android.adbExecutable, 'shell', 'am', 'broadcast', '-a', 'io.va.exposed.CMD', '-e', 'cmd', 'update', '-e', 'pkg', pkg
-}
-
-tasks.register('clearLog', Exec) {
-    commandLine android.adbExecutable, 'logcat', '-c'
-}
-
-tasks.register('rebootVirtualXposedAPP', Exec) {
-    commandLine android.adbExecutable, 'shell', 'am', 'broadcast', '-a', 'io.va.exposed.CMD', '-e', 'cmd', 'reboot'
-}
-
-tasks.register('launchVirtualXposedAPP', Exec) {
-    def pkg = "com.megabox.mop"
-    commandLine android.adbExecutable, 'shell', 'am', 'broadcast', '-a', 'io.va.exposed.CMD', '-e', 'cmd', 'launch', '-e', 'pkg', pkg
 }
