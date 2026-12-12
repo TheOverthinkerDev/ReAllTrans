@@ -5,8 +5,34 @@
 ReAllTrans là module Xposed (libxposed API 102) dịch giao diện ứng dụng Android ngay khi ứng dụng đang chạy, không cần sửa APK. Dự án làm tiếp [AllTrans](https://github.com/akhilkedia/AllTrans) của Akhil Kedia (chỉ chạy tới Android 13) để chạy được trên Android 14 đến 17, có kế thừa phần port của [Chanhnh](https://github.com/Chanhnh/AllTrans).
 
 - Tên gói: `ovtk.realltrans`
-- Phiên bản: 3.1.1
+- Phiên bản: 4.0.0
 - Android 10 trở lên, đã thử trên Redmi K40s (HyperOS, Android 17) với LSPosed 2.2.1 (API 102)
+
+## Giao diện mới trong 4.0
+
+ReAllTrans 4.0 có giao diện Material 3 mới: nền sáng, nền tối, và màu theo hình nền trên Android 12 trở lên (bật **Màu động** trong tab ReAllTrans). Các mục cài đặt được gom theo việc cần làm:
+
+- **Ứng dụng**: ứng dụng đã thiết lập nằm riêng ở đầu danh sách và tự chuyển nhóm khi bạn bật hoặc tắt. Kéo danh sách xuống để tải lại.
+- **Cài đặt dịch**: công tắc chính ở trên cùng, rồi tới dịch vụ và ngôn ngữ, loại chữ được dịch, tốc độ và độ trễ, Alibaba, nâng cao.
+- **Trang của từng ứng dụng**: xem ngay ứng dụng đang được dịch hay dùng ngôn ngữ có sẵn, đã nằm trong phạm vi LSPosed chưa, và nút **Buộc dừng & mở lại**.
+- **Tab ReAllTrans**: trạng thái module, giao diện, công cụ, sao lưu và thông tin.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/vi/apps.png" width="200" alt="Danh sách ứng dụng"></td>
+    <td><img src="docs/screenshots/vi/translation.png" width="200" alt="Cài đặt dịch"></td>
+    <td><img src="docs/screenshots/vi/app-page.png" width="200" alt="Trang của một ứng dụng"></td>
+    <td><img src="docs/screenshots/vi/realltrans.png" width="200" alt="Tab ReAllTrans"></td>
+  </tr>
+  <tr>
+    <td align="center">Ứng dụng</td>
+    <td align="center">Cài đặt dịch</td>
+    <td align="center">Trang ứng dụng</td>
+    <td align="center">ReAllTrans</td>
+  </tr>
+</table>
+
+Từ 4.0.0, ReAllTrans được ký bằng khoá phát hành riêng. Nếu đang dùng 3.1.0 hoặc 3.1.1, hãy sao lưu cài đặt (tab ReAllTrans → Sao lưu), gỡ bản cũ, cài 4.0.0 rồi khôi phục cài đặt, sau đó bật lại module và phạm vi trong LSPosed.
 
 ## Tính năng
 
@@ -31,7 +57,7 @@ ReAllTrans là module Xposed (libxposed API 102) dịch giao diện ứng dụng
 
 ## Cài đặt
 
-1. Tải `ReAllTrans-v3.1.1.apk` ở trang [Releases](https://github.com/TheOverthinkerDev/ReAllTrans/releases) và cài lên máy.
+1. Tải `ReAllTrans-v4.0.0.apk` ở trang [Releases](https://github.com/TheOverthinkerDev/ReAllTrans/releases) và cài lên máy.
 2. Mở LSPosed, bật module **ReAllTrans** và chọn **System Framework** trong phạm vi của module.
 3. Khởi động lại máy.
 4. Mở ReAllTrans, vào tab **ReAllTrans** để xem trạng thái module. Mục **Framework** phải báo đang hoạt động.

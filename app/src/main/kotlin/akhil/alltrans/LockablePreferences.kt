@@ -5,7 +5,7 @@ import android.util.AttributeSet
 import android.widget.Toast
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceViewHolder
-import androidx.preference.SwitchPreference
+import androidx.preference.SwitchPreferenceCompat
 
 /**
  * Preferences that can be "locked": shown greyed out but still tappable, so a
@@ -14,10 +14,10 @@ import androidx.preference.SwitchPreference
  */
 private const val LOCKED_ALPHA = 0.38f
 
-class LockableSwitchPreference @JvmOverloads constructor(
+open class LockableSwitchPreference @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : SwitchPreference(context, attrs) {
+) : SwitchPreferenceCompat(context, attrs) {
     /** Non-null = locked; shown as a toast when tapped. */
     var lockedMessage: String? = null
         set(value) {

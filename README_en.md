@@ -5,8 +5,34 @@
 ReAllTrans is an Xposed module (libxposed API 102) that translates the interface of Android apps while they run, without modifying their APKs. It continues [AllTrans](https://github.com/akhilkedia/AllTrans) by Akhil Kedia (which only works up to Android 13) so it runs on Android 14 to 17, building on the port by [Chanhnh](https://github.com/Chanhnh/AllTrans).
 
 - Package name: `ovtk.realltrans`
-- Version: 3.1.1
+- Version: 4.0.0
 - Android 10 or later; tested on a Redmi K40s (HyperOS, Android 17) with LSPosed 2.2.1 (API 102)
+
+## New interface in 4.0
+
+ReAllTrans 4.0 has a new Material 3 interface: light, dark, and wallpaper colours on Android 12 and later (turn on **Dynamic colours** in the ReAllTrans tab). Settings are grouped by what you want to do:
+
+- **Apps**: apps you have set up get their own group at the top and move between groups as soon as you tick or untick them. Pull the list down to reload it.
+- **Translation settings**: the main switch on top, then service and languages, what gets translated, speed and delays, Alibaba, advanced.
+- **App page**: shows at a glance whether the app is translated or uses a built-in language, whether it is in the LSPosed scope, and a **Force stop & reopen** button.
+- **ReAllTrans tab**: module status, appearance, tools, backup and about.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/en/apps.png" width="200" alt="App list"></td>
+    <td><img src="docs/screenshots/en/translation.png" width="200" alt="Translation settings"></td>
+    <td><img src="docs/screenshots/en/app-page.png" width="200" alt="An app's page"></td>
+    <td><img src="docs/screenshots/en/realltrans.png" width="200" alt="ReAllTrans tab"></td>
+  </tr>
+  <tr>
+    <td align="center">Apps</td>
+    <td align="center">Translation</td>
+    <td align="center">App page</td>
+    <td align="center">ReAllTrans</td>
+  </tr>
+</table>
+
+From 4.0.0 on, ReAllTrans is signed with its own release key. If you use 3.1.0 or 3.1.1, back up your settings (ReAllTrans tab → Backup), uninstall the old version, install 4.0.0 and restore your settings, then turn the module and its scope back on in LSPosed.
 
 ## Features
 
@@ -31,7 +57,7 @@ ReAllTrans is an Xposed module (libxposed API 102) that translates the interface
 
 ## Installation
 
-1. Download `ReAllTrans-v3.1.1.apk` from [Releases](https://github.com/TheOverthinkerDev/ReAllTrans/releases) and install it.
+1. Download `ReAllTrans-v4.0.0.apk` from [Releases](https://github.com/TheOverthinkerDev/ReAllTrans/releases) and install it.
 2. Open LSPosed, enable the **ReAllTrans** module and select **System Framework** in its scope.
 3. Reboot.
 4. Open ReAllTrans and go to the **ReAllTrans** tab. **Framework** under module status should say it is active.

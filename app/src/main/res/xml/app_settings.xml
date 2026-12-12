@@ -1,184 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- "ReAllTrans" tab: module status first, then the app's own settings, tools, backup, about. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/pref_cat_appearance">
+    <PreferenceCategory app:title="@string/pref_cat_status">
 
-        <ListPreference
-            app:iconSpaceReserved="false"
-            app:key="UiLanguage"
+        <Preference
+            app:key="StatusFramework"
+            app:icon="@drawable/ic_m_extension"
             app:persistent="false"
-            app:title="@string/ui_language"
-            app:entries="@array/ui_language_entries"
-            app:entryValues="@array/ui_language_values"
-            app:useSimpleSummaryProvider="true"
-            android:layout="@layout/preference_material_item" />
+            app:title="@string/status_framework"
+            app:summary="@string/app_language_loading" />
+
+        <Preference
+            app:key="StatusBackground"
+            app:icon="@drawable/ic_m_battery_saver"
+            app:persistent="false"
+            app:title="@string/status_background"
+            app:summary="@string/app_language_loading" />
+
+        <Preference
+            app:key="StatusApps"
+            app:icon="@drawable/ic_m_apps"
+            app:persistent="false"
+            app:title="@string/status_apps" />
+
+        <Preference
+            app:key="StatusSettingsSync"
+            app:icon="@drawable/ic_m_sync"
+            app:persistent="false"
+            app:title="@string/status_sync"
+            app:summary="@string/app_language_loading" />
+
+        <Preference
+            app:key="StatusRoot"
+            app:icon="@drawable/ic_m_admin_panel_settings"
+            app:persistent="false"
+            app:title="@string/status_root"
+            app:summary="@string/status_root_tap" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_appearance">
 
         <ListPreference
-            app:iconSpaceReserved="false"
             app:key="Theme"
+            app:icon="@drawable/ic_m_dark_mode"
             app:defaultValue="system"
             app:title="@string/theme"
             app:entries="@array/theme_entries"
             app:entryValues="@array/theme_values"
-            app:useSimpleSummaryProvider="true"
-            android:layout="@layout/preference_material_item" />
+            app:useSimpleSummaryProvider="true" />
 
-        <SwitchPreference
-            app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat
             app:key="DynamicColor"
+            app:icon="@drawable/ic_m_palette"
             app:defaultValue="false"
             app:title="@string/dynamic_color"
             app:summary="@string/dynamic_color_summary" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:allowDividerAbove="true"
-        app:title="@string/pref_cat_status">
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="StatusFramework"
+        <ListPreference
+            app:key="UiLanguage"
+            app:icon="@drawable/ic_m_language"
             app:persistent="false"
-            app:title="@string/status_framework"
-            app:summary="@string/app_language_loading"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="StatusSettingsSync"
-            app:persistent="false"
-            app:title="@string/status_sync"
-            app:summary="@string/app_language_loading"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="StatusApps"
-            app:persistent="false"
-            app:title="@string/status_apps"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="StatusBackground"
-            app:persistent="false"
-            app:title="@string/status_background"
-            app:summary="@string/app_language_loading"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="StatusRoot"
-            app:persistent="false"
-            app:title="@string/status_root"
-            app:summary="@string/status_root_tap"
-            android:layout="@layout/preference_material_item" />
+            app:title="@string/ui_language"
+            app:entries="@array/ui_language_entries"
+            app:entryValues="@array/ui_language_values"
+            app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:allowDividerAbove="true"
-        app:title="@string/pref_cat_data">
+    <PreferenceCategory app:title="@string/pref_cat_tools">
 
         <Preference
-            app:iconSpaceReserved="false"
-            app:key="ClearAllCache"
-            app:persistent="false"
-            app:title="@string/clear_all_cache"
-            app:summary="@string/clear_all_cache_summary"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="Export"
-            app:persistent="false"
-            app:title="@string/backup_export"
-            app:summary="@string/backup_export_summary"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="Import"
-            app:persistent="false"
-            app:title="@string/backup_import"
-            app:summary="@string/backup_import_summary"
-            android:layout="@layout/preference_material_item" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:allowDividerAbove="true"
-        app:title="@string/pref_cat_tools">
-
-        <Preference
-            app:iconSpaceReserved="false"
             app:key="TestTranslate"
+            app:icon="@drawable/ic_m_science"
             app:persistent="false"
             app:title="@string/test_translate"
-            app:summary="@string/test_translate_summary"
-            android:layout="@layout/preference_material_item" />
+            app:summary="@string/test_translate_summary" />
+
+        <Preference
+            app:key="ClearAllCache"
+            app:icon="@drawable/ic_m_delete_sweep"
+            app:persistent="false"
+            app:title="@string/clear_all_cache"
+            app:summary="@string/clear_all_cache_summary" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:allowDividerAbove="true"
-        app:title="@string/pref_cat_about">
+    <PreferenceCategory app:title="@string/pref_cat_backup">
 
         <Preference
-            app:iconSpaceReserved="false"
+            app:key="Export"
+            app:icon="@drawable/ic_m_backup"
+            app:persistent="false"
+            app:title="@string/backup_export"
+            app:summary="@string/backup_export_summary" />
+
+        <Preference
+            app:key="Import"
+            app:icon="@drawable/ic_m_restore"
+            app:persistent="false"
+            app:title="@string/backup_import"
+            app:summary="@string/backup_import_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_about">
+
+        <Preference
             app:key="Version"
+            app:icon="@drawable/ic_m_info"
             app:persistent="false"
-            app:title="@string/about_version"
-            android:layout="@layout/preference_material_item" />
+            app:selectable="false"
+            app:title="@string/about_version" />
 
         <Preference
-            app:iconSpaceReserved="false"
-            app:key="CreditsOriginal"
-            app:persistent="false"
-            app:title="@string/credits_original"
-            app:summary="@string/credits_original_summary"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="CreditsVietPhrase"
-            app:persistent="false"
-            app:title="@string/credits_vietphrase"
-            app:summary="@string/credits_vietphrase_summary"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="CreditsLibxposed"
-            app:persistent="false"
-            app:title="@string/credits_libxposed"
-            app:summary="@string/credits_libxposed_summary"
-            android:layout="@layout/preference_material_item" />
-
-        <Preference
-            app:iconSpaceReserved="false"
             app:key="Source"
+            app:icon="@drawable/ic_m_code"
             app:persistent="false"
             app:title="@string/about_source"
-            app:summary="https://github.com/TheOverthinkerDev/ReAllTrans"
-            android:layout="@layout/preference_material_item" />
+            app:summary="github.com/TheOverthinkerDev/ReAllTrans" />
 
         <Preference
-            app:iconSpaceReserved="false"
+            app:key="CreditsOriginal"
+            app:icon="@drawable/ic_m_favorite_border"
+            app:persistent="false"
+            app:title="@string/credits_original"
+            app:summary="@string/credits_original_summary" />
+
+        <Preference
+            app:key="CreditsVietPhrase"
+            app:icon="@drawable/ic_m_favorite_border"
+            app:persistent="false"
+            app:title="@string/credits_vietphrase"
+            app:summary="@string/credits_vietphrase_summary" />
+
+        <Preference
+            app:key="CreditsLibxposed"
+            app:icon="@drawable/ic_m_favorite_border"
+            app:persistent="false"
+            app:title="@string/credits_libxposed"
+            app:summary="@string/credits_libxposed_summary" />
+
+        <Preference
             app:key="License"
+            app:icon="@drawable/ic_m_gavel"
             app:persistent="false"
             app:selectable="false"
             app:title="@string/about_license"
-            app:summary="GNU General Public License v3.0 or later"
-            android:layout="@layout/preference_material_item" />
+            app:summary="GNU General Public License v3.0 or later" />
 
     </PreferenceCategory>
 

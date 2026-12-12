@@ -36,6 +36,50 @@ internal object AppConfig {
             else putString(KEY_BUILT_IN_LANGUAGE, tag).putBoolean(KEY_CONFIGURED, true)
         }.apply()
         RemotePrefs.watch(pkg)
+        builtInIndex(context).edit().apply { if (tag.isNullOrEmpty()) remove(pkg) else putString(pkg, tag) }.apply()
+        RemotePrefs.watch(RemotePrefs.BUILT_IN)
+    }
+
+    private fun builtInIndex(context: Context) = context.getSharedPreferences(RemotePrefs.BUILT_IN, Context.MODE_PRIVATE)
+
+    /**
+     * Rebuilds the [RemotePrefs.BUILT_IN] index (read by system_server) from the
+     * per-app settings, e.g. after an update from a version without it or after
+     * restoring a backup.
+     */
+    fun rebuildBuiltInIndex(context: Context) {
+        val dir = java.io.File(context.applicationInfo.dataDir, "shared_prefs")
+        val pins = dir.listFiles().orEmpty().map { it.name.removeSuffix(".xml") }
+            .filter { it.contains('.') && !it.startsWith(BuildConfig.APPLICATION_ID) && !it.startsWith("androidx.") }
+            .mapNotNull { pkg -> builtInLanguage(context, pkg)?.let { pkg to it } }
+            .toMap()
+        val index = builtInIndex(context)
+        if (index.all == pins) return
+        index.edit().clear().apply { pins.forEach { (pkg, tag) -> putString(pkg, tag) } }.commit()
+    }
+
+    /**
+     * Reconciles the language ReAllTrans set for [pkg] with what Android reports
+     * ([current], from SystemBridge.getLocales). Android may drop it (seen after a
+     * reboot): put it back instead of forgetting the choice. A different language
+     * chosen elsewhere (system settings) is followed. On an app that declares no
+     * languages a locale is a leftover, not a built-in language.
+     * Returns the state to show. Off the main thread (binder/root calls).
+     */
+    fun reconcileBuiltIn(context: Context, pkg: String, current: SystemBridge.Result, declares: Boolean): SystemBridge.Result {
+        if (!current.ok) return current
+        val actual = current.value.orEmpty().substringBefore(',')
+        val pin = builtInLanguage(context, pkg)
+        when {
+            !declares -> if (pin != null) setBuiltInLanguage(context, pkg, null)
+            actual.isNotEmpty() -> if (actual != pin) setBuiltInLanguage(context, pkg, actual)
+            pin != null -> {
+                val restored = SystemBridge.setLocales(context, pkg, pin)
+                android.util.Log.i("AllTrans", "Built-in language of $pkg was reset, restoring '$pin': ok=${restored.ok} ${restored.error ?: ""}")
+                if (restored.ok) return restored
+            }
+        }
+        return current
     }
 
     fun markConfigured(context: Context, pkg: String) {
@@ -61,7 +105,11 @@ internal object AppConfig {
      * Call off the main thread (locale reset and scope go through binders).
      */
     fun clear(context: Context, pkg: String) {
-        if (builtInLanguage(context, pkg) != null) SystemBridge.setLocales(context, pkg, "")
+        if (builtInLanguage(context, pkg) != null) {
+            builtInIndex(context).edit().remove(pkg).commit()
+            RemotePrefs.sync(RemotePrefs.BUILT_IN)
+            SystemBridge.setLocales(context, pkg, "")
+        }
         global(context).edit().remove(pkg).apply()
         context.deleteSharedPreferences(pkg)
         RemotePrefs.delete(pkg)

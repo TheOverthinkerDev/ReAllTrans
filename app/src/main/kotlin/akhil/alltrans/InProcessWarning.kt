@@ -1,6 +1,6 @@
 package akhil.alltrans
 
-import androidx.preference.SwitchPreference
+import androidx.preference.TwoStatePreference
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -10,7 +10,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * after the user confirms. Turning it off needs no confirmation.
  */
 internal object InProcessWarning {
-    fun attach(pref: SwitchPreference?) {
+    fun attach(pref: TwoStatePreference?) {
         pref ?: return
         pref.setOnPreferenceChangeListener { p, newValue ->
             if (newValue != true) return@setOnPreferenceChangeListener true
@@ -18,7 +18,7 @@ internal object InProcessWarning {
                 .setTitle(R.string.in_process_warning_title)
                 .setMessage(R.string.in_process_warning_message)
                 .setNegativeButton(R.string.in_process_warning_cancel, null)
-                .setPositiveButton(R.string.in_process_warning_ok) { _, _ -> (p as SwitchPreference).isChecked = true }
+                .setPositiveButton(R.string.in_process_warning_ok) { _, _ -> (p as TwoStatePreference).isChecked = true }
                 .show()
             false // applied by the dialog's positive button
         }

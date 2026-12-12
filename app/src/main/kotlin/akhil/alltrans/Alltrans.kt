@@ -30,6 +30,14 @@ class Alltrans : XposedModule() {
         HookRuntime.log("AllTrans: module loaded in ${param.processName} (systemServer=${param.isSystemServer})")
     }
 
+    override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
+        try {
+            BuiltInLanguageGuard.install(param.classLoader)
+        } catch (t: Throwable) {
+            HookRuntime.log("AllTrans: built-in language guard failed", t)
+        }
+    }
+
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
         val packageName = param.packageName
         HookRuntime.log("AllTrans: onPackageLoaded for $packageName")

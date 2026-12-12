@@ -3,23 +3,31 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    // Se você usa Firebase ou outros serviços que requerem plugins, adicione-os aqui. Por exemplo:
-    // id 'com.google.gms.google-services'
-    // id 'com.google.firebase.crashlytics'
 }
 
-def releaseStoreFile = project.findProperty("RELEASE_STORE_FILE")
+// Release signing (see docs/PROJECT_STRUCTURE.md): -P flags (CI), otherwise a
+// properties file of its own, ~/.realltrans-keys/signing.properties by default
+// (another path with -PRELEASE_SIGNING_FILE). Kept out of ~/.gradle/gradle.properties,
+// which every Gradle project on the machine reads.
+def signingProps = new Properties()
+def signingFile = file(project.findProperty("RELEASE_SIGNING_FILE")
+        ?: "${System.getProperty('user.home')}/.realltrans-keys/signing.properties")
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+def signingValue = { String name -> project.findProperty(name) ?: signingProps.getProperty(name) }
+def releaseStoreFile = signingValue("RELEASE_STORE_FILE")
 def hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
+if (!hasReleaseSigning) {
+    logger.warn("ReAllTrans: no release keystore, the release APK will be signed with the debug key. Do not publish it.")
+}
 
 android {
     signingConfigs {
         if (hasReleaseSigning) {
             publish {
-                // Recomenda-se ler propriedades do gradle.properties para segurança
                 storeFile file(releaseStoreFile)
-                storePassword project.property("RELEASE_STORE_PASSWORD")
-                keyAlias project.property("RELEASE_KEY_ALIAS")
-                keyPassword project.property("RELEASE_KEY_PASSWORD")
+                storePassword signingValue("RELEASE_STORE_PASSWORD")
+                keyAlias signingValue("RELEASE_KEY_ALIAS")
+                keyPassword signingValue("RELEASE_KEY_PASSWORD")
             }
         }
     }
@@ -31,8 +39,8 @@ android {
         applicationId "ovtk.realltrans"
         minSdk = 29
         targetSdk = 36
-        versionCode 311
-        versionName "3.1.1"
+        versionCode 400
+        versionName "4.0.0"
         multiDexEnabled true
     }
 
@@ -85,7 +93,6 @@ kotlin {
 }
 
 dependencies {
-    // Use a versão do Kotlin definida no build.gradle do projeto
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     implementation 'androidx.core:core-ktx:1.17.0'
 
@@ -118,32 +125,4 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // Real org.json for JVM unit tests (android.jar only has stubs)
     testImplementation 'org.json:json:20240303'
-}
-
-// Suas tasks customizadas
-afterEvaluate {
-    installDebug.doLast {
-//        updateVirtualXposedAPP.exec()
-//        clearLog.exec()
-//        rebootVirtualXposedAPP.exec()
-//        launchVirtualXposedAPP.exec()
-    }
-}
-
-tasks.register('updateVirtualXposedAPP', Exec) {
-    def pkg = android.defaultConfig.applicationId
-    commandLine android.adbExecutable, 'shell', 'am', 'broadcast', '-a', 'io.va.exposed.CMD', '-e', 'cmd', 'update', '-e', 'pkg', pkg
-}
-
-tasks.register('clearLog', Exec) {
-    commandLine android.adbExecutable, 'logcat', '-c'
-}
-
-tasks.register('rebootVirtualXposedAPP', Exec) {
-    commandLine android.adbExecutable, 'shell', 'am', 'broadcast', '-a', 'io.va.exposed.CMD', '-e', 'cmd', 'reboot'
-}
-
-tasks.register('launchVirtualXposedAPP', Exec) {
-    def pkg = "com.megabox.mop"
-    commandLine android.adbExecutable, 'shell', 'am', 'broadcast', '-a', 'io.va.exposed.CMD', '-e', 'cmd', 'launch', '-e', 'pkg', pkg
 }
