@@ -51,6 +51,7 @@ abstract class M3PreferenceFragment : PreferenceFragmentCompat() {
         val list = super.onCreateRecyclerView(inflater, parent, savedInstanceState)
         list.addItemDecoration(GroupSpacing(list.context))
         list.clipToPadding = false
+        list.isVerticalScrollBarEnabled = false
         list.setPadding(0, 0, 0, dp(list.context, 24))
         return list
     }

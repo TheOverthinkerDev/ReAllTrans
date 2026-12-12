@@ -7,6 +7,9 @@
       DynamicColors replaces these roles with wallpaper colours (Android 12+).
     -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- No scroll bars anywhere (lists, settings, dialogs, the guide's WebView). -->
+        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
+        <item name="android:scrollbarThumbHorizontal">@android:color/transparent</item>
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>

@@ -67,7 +67,7 @@ class AppListFragment : Fragment(), SearchableFragment {
         AppListFragment.settings = requireActivity().getSharedPreferences("AllTransPref", Context.MODE_PRIVATE)
 
         listview?.choiceMode = ListView.CHOICE_MODE_MULTIPLE
-        listview?.isFastScrollEnabled = true
+        listview?.isFastScrollEnabled = false
         listview?.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
             val curApp = adapter?.getItem(position)
             if (curApp != null) {
