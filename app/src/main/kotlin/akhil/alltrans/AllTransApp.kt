@@ -8,6 +8,7 @@ class AllTransApp : Application() {
     override fun onCreate() {
         super.onCreate()
         migrateAlibabaDefaults()
+        AppConfig.rebuildBuiltInIndex(this)
         RemotePrefs.init(this)
     }
 

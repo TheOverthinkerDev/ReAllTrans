@@ -61,6 +61,18 @@ object HookRuntime {
         }
     }
 
+    /** Remote preferences group [group] written by the ReAllTrans app, or null if unavailable. */
+    fun remotePreferences(group: String): android.content.SharedPreferences? {
+        val m = module ?: return null
+        return try {
+            if (m.frameworkProperties and XposedInterface.PROP_CAP_REMOTE == 0L) null
+            else m.getRemotePreferences(group)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Remote preferences $group unavailable: ${t.message}")
+            null
+        }
+    }
+
     private fun requireModule(): XposedModule =
         module ?: throw IllegalStateException("HookRuntime has not been attached to XposedModule")
 

@@ -25,6 +25,12 @@ import java.util.concurrent.ConcurrentHashMap
 object RemotePrefs {
     private const val TAG = "AllTrans:RemotePrefs"
     const val GLOBAL = "AllTransPref"
+    /**
+     * Index of built-in app languages chosen in ReAllTrans: package name -> language
+     * tags. Derived from the per-app "BuiltInLanguage" keys (see AppConfig); read in
+     * system_server by [BuiltInLanguageGuard]. Not part of backups.
+     */
+    const val BUILT_IN = "AllTransBuiltIn"
 
     @Volatile
     var service: XposedService? = null
@@ -87,7 +93,7 @@ object RemotePrefs {
     }
 
     private fun isSettingsFile(name: String) =
-        name == GLOBAL || (name.contains('.') && !name.startsWith(BuildConfig.APPLICATION_ID) && !name.startsWith("androidx."))
+        name == GLOBAL || name == BUILT_IN || (name.contains('.') && !name.startsWith(BuildConfig.APPLICATION_ID) && !name.startsWith("androidx."))
 
     /** Mirror [name] to the framework whenever it changes in this process. */
     fun watch(name: String) {

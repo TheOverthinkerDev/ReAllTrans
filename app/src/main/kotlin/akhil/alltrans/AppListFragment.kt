@@ -113,14 +113,11 @@ class AppListFragment : Fragment(), SearchableFragment {
                 // settings) are ticked and stay on top.
                 AppConfig.refreshScope()
                 val configured = packages.map { it.packageName }.filter { pkg ->
-                    // Built-in language changed elsewhere (system settings)? Follow it.
+                    // Built-in language changed elsewhere (follow it) or reset by Android (restore it).
                     if (AppConfig.mode(appContext, pkg) == AppConfig.Mode.BUILT_IN) {
                         val actual = SystemBridge.getLocales(appContext, pkg)
                         val declares = SystemBridge.appLocales(appContext, pkg).support == SystemBridge.LocaleSupport.SUPPORTED
-                        // Reset elsewhere, or the app declares no languages at all.
-                        if ((actual.ok && actual.value.isNullOrEmpty()) || !declares) {
-                            AppConfig.setBuiltInLanguage(appContext, pkg, null)
-                        }
+                        AppConfig.reconcileBuiltIn(appContext, pkg, actual, declares)
                     }
                     AppConfig.mode(appContext, pkg) != AppConfig.Mode.NONE
                 }.toHashSet()

@@ -75,9 +75,11 @@ internal object SystemBridge {
                         val lm = context.getSystemService(LocaleManager::class.java) ?: return reply.err("no LocaleManager")
                         if (op == "set") {
                             // setApplicationLocales(String, LocaleList) is a @SystemApi.
-                            LocaleManager::class.java
-                                .getMethod("setApplicationLocales", String::class.java, LocaleList::class.java)
-                                .invoke(lm, pkg, LocaleList.forLanguageTags(extras.getString(KEY_LOCALES).orEmpty()))
+                            BuiltInLanguageGuard.asReAllTrans {
+                                LocaleManager::class.java
+                                    .getMethod("setApplicationLocales", String::class.java, LocaleList::class.java)
+                                    .invoke(lm, pkg, LocaleList.forLanguageTags(extras.getString(KEY_LOCALES).orEmpty()))
+                            }
                         }
                         reply.putString(KEY_LOCALES, lm.getApplicationLocales(pkg).toLanguageTags())
                     }

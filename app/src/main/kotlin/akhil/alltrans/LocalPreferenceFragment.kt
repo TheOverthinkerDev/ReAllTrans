@@ -438,7 +438,12 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
 
         Thread {
             val locales = SystemBridge.appLocales(appContext, pkg)
-            val current = SystemBridge.getLocales(appContext, pkg)
+            // Follow a language changed elsewhere (system settings), restore one Android
+            // dropped (e.g. after a reboot), forget a leftover on an app without languages.
+            val current = AppConfig.reconcileBuiltIn(
+                appContext, pkg, SystemBridge.getLocales(appContext, pkg),
+                locales.support == SystemBridge.LocaleSupport.SUPPORTED
+            )
             main.post {
                 if (!isAdded) return@post
                 val currentTag = current.value.orEmpty().substringBefore(',')
@@ -458,9 +463,6 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
                 pref.isEnabled = current.ok && (supported || currentTag.isNotEmpty())
                 appLanguageSupported = supported || currentTag.isNotEmpty()
                 appDeclaresLocales = supported
-                // Follow a language changed elsewhere (system settings). A locale on an
-                // app that declares no languages is a leftover, not a built-in language.
-                if (current.ok) AppConfig.setBuiltInLanguage(appContext, pkg, currentTag.takeIf { supported && it.isNotEmpty() })
                 updateLocks()
 
                 val reason = when (locales.support) {

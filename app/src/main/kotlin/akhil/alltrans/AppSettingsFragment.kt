@@ -244,6 +244,7 @@ class AppSettingsFragment : PreferenceFragmentCompat() {
                 editor.commit()
             }
             PreferenceManager.clearCache()
+            AppConfig.rebuildBuiltInIndex(context)
             Thread { RemotePrefs.syncAll() }.start()
             Toast.makeText(context, getString(R.string.backup_import_done, files.length()), Toast.LENGTH_LONG).show()
             activity?.recreate()
