@@ -14,78 +14,53 @@
     <string name="global_settings">"Cài đặt dịch"</string>
     <string name="instructions">"Hướng dẫn"</string>
 
-    <string name="pref_cat_translate_settings">"Cài đặt dịch"</string>
-    <string name="pref_cat_troubleshooting_info">"Cài đặt giúp khắc phục ứng dụng bị văng hoặc không dịch"</string>
-    <string name="pref_cat_advanced_settings">"Cài đặt nâng cao"</string>
 
-    <string name="master_on_off">"Công tắc chính"</string>
-    <string name="master_on_off_summary_off">"Mô-đun đang tắt; sẽ không có ứng dụng nào được dịch. Bật để bắt đầu dùng dịch tự động!"</string>
-    <string name="master_on_off_summary_on">"Mô-đun đang bật; các ứng dụng đã chọn sẽ được dịch. Tắt để vô hiệu hóa hoàn toàn mô-đun."</string>
+    <string name="master_on_off">"Dịch ứng dụng"</string>
+    <string name="master_on_off_summary_off">"Tắt: không dịch app nào"</string>
+    <string name="master_on_off_summary_on">"Bật cho các app đã chọn ở tab Ứng dụng"</string>
 
     <string name="translator_provider">"Dịch vụ dịch"</string>
-    <string name="translator_provider_summary">"Chọn dịch vụ dịch: Google Translate, Microsoft Translate hoặc VietPhrase."</string>
     <string name="translator_provider_google">"Google Translate\nDùng tích hợp Google có sẵn. Cần kết nối Internet."</string>
     <string name="translator_provider_microsoft">"Microsoft Translate\nDùng tích hợp Microsoft có sẵn. Cần kết nối Internet."</string>
     <string name="translator_provider_vietphrase">"VietPhrase\nDùng từ điển cục bộ để dịch một chiều từ tiếng Trung sang tiếng Việt. Không cần Internet."</string>
 
     <string name="downloading">"Đang xử lý dữ liệu dịch. Vui lòng chờ."</string>
 
-    <string name="transFrom">"Ngôn ngữ nguồn"</string>
-    <string name="transFrom_summary">"Ngôn ngữ hiện tại của ứng dụng."</string>
+    <string name="transFrom">"Dịch từ"</string>
 
-    <string name="transTo">"Ngôn ngữ đích"</string>
-    <string name="transTo_summary">"Ngôn ngữ bạn muốn dịch ứng dụng sang."</string>
+    <string name="transTo">"Dịch sang"</string>
 
-    <string name="setText">"Dịch văn bản thông thường"</string>
-    <string name="setText_summary_off">"Không dịch văn bản được đặt bằng setText. Bật để bật tính năng này."</string>
-    <string name="setText_summary_on">"Đang dịch văn bản được đặt bằng setText. An toàn. Tắt để tắt tính năng này."</string>
+    <string name="setText">"Chữ thường"</string>
 
-    <string name="setHint">"Dịch gợi ý văn bản (chữ màu xám) trong ô nhập"</string>
-    <string name="setHint_summary_off">"Không dịch văn bản được đặt bằng setHint. Bật để bật tính năng này."</string>
-    <string name="setHint_summary_on">"Đang dịch văn bản được đặt bằng setHint. An toàn. Tắt để tắt tính năng này."</string>
+    <string name="setHint">"Gợi ý trong ô nhập"</string>
 
-    <string name="extended_view_translation">"Dịch mở rộng cho View"</string>
-    <string name="extended_view_translation_summary_off">"Chỉ dùng đường dịch gốc của TextView và setText. Các hook mở rộng như StaticLayout.Builder.build(), hàm khởi tạo layout, phương thức của framework View và setter của View tùy chỉnh sẽ bị tắt."</string>
-    <string name="extended_view_translation_summary_on">"Bật các hook dịch bổ sung ngoài đường TextView gốc, bao gồm StaticLayout.Builder.build(), hàm khởi tạo layout, phương thức của framework View và setter của View tùy chỉnh."</string>
+    <string name="extended_view_translation">"Dịch mở rộng"</string>
 
-    <string name="webView">"Dịch văn bản trong WebView"</string>
-    <string name="webView_summary_off">"Không dịch văn bản trong WebView. Bật để bật tính năng này."</string>
-    <string name="webView_summary_on">"Đang dịch văn bản trong WebView. An toàn nhưng có thể không phải lúc nào cũng hoạt động. Tắt để tắt tính năng này."</string>
+    <string name="webView">"Trang web (WebView)"</string>
 
-    <string name="notif">"Dịch thông báo"</string>
-    <string name="notif_summary_off">"Không dịch văn bản trong thông báo. Bật để bật tính năng này."</string>
-    <string name="notif_summary_on">"Đang dịch văn bản trong thông báo. An toàn nhưng đôi khi có thể làm ứng dụng bị lỗi. Tắt để tắt tính năng này."</string>
+    <string name="notif">"Thông báo"</string>
 
 
-    <string name="caching">"Bật bộ nhớ đệm"</string>
-    <string name="caching_summary_off">"Không lưu bộ nhớ đệm bản dịch. Việc dịch có thể chậm hơn và dùng nhiều dữ liệu mạng hơn, nhưng có thể hoạt động tốt hơn với một số ứng dụng. Bật để lưu bộ nhớ đệm."</string>
-    <string name="caching_summary_on">"Đang lưu bộ nhớ đệm bản dịch để tăng tốc độ và giảm các yêu cầu mạng lặp lại. Tắt nếu ứng dụng đã dịch hoạt động không ổn định."</string>
+    <string name="caching">"Lưu bộ nhớ đệm"</string>
 
-    <string name="delay">"Độ trễ trước khi thay thế bằng bản dịch"</string>
-    <string name="delay_summary">"Đặt thời gian chờ (mili giây) trước khi thay thế bằng bản dịch. Mặc định là 0. Đặt 1000–5000 nếu ứng dụng bị lỗi sau khi dịch."</string>
+    <string name="delay">"Độ trễ trước khi thay chữ"</string>
 
-    <string name="delay_webview">"Độ trễ trước khi bắt đầu dịch WebView"</string>
-    <string name="delay_webview_summary">"Đặt thời gian chờ (mili giây) trước khi bắt đầu dịch WebView. Mặc định là 500. Đặt 0 để tăng tốc dịch. Đặt 3000–5000 nếu một phần nội dung web chưa được dịch."</string>
+    <string name="delay_webview">"Độ trễ trước khi dịch trang web"</string>
 
-    <string name="scroll">"Tự cuộn bản dịch dài"</string>
-    <string name="scroll_summary_off">"Bản dịch không vừa chỗ sẽ bị cắt bằng “…”."</string>
-    <string name="scroll_summary_on">"Bản dịch không vừa chỗ sẽ chạy qua lại. Không thay đổi focus, thao tác chạm hay cuộn của ứng dụng."</string>
+    <string name="scroll">"Cuộn bản dịch dài"</string>
 
-    <string name="debug">"Nâng cao: Bật chế độ gỡ lỗi."</string>
-    <string name="debug_summary_off">"Chế độ gỡ lỗi đang tắt. Không ghi dữ liệu gỡ lỗi vào logcat. Hãy bật tính năng này trước khi gửi báo cáo lỗi."</string>
-    <string name="debug_summary_on">"Chế độ gỡ lỗi đang bật. Nhật ký được ghi vào logcat. Điều này làm giảm hiệu năng; hãy tắt nếu không cần."</string>
+    <string name="debug">"Ghi log gỡ lỗi"</string>
 
-    <string name="local_on_off">"Dịch ứng dụng này"</string>
-    <string name="local_on_off_summary">"Tắt để ngừng dịch ứng dụng này."</string>
-    <string name="local_on_off_summary_off">"Ứng dụng này sẽ không được dịch. Bật để bắt đầu dùng dịch tự động!"</string>
-    <string name="local_on_off_summary_on">"Ứng dụng này sẽ được dịch. Tắt để vô hiệu hóa hoàn toàn việc dịch ứng dụng này."</string>
+    <string name="local_on_off">"Dịch app này"</string>
+    <string name="local_on_off_summary_off">"Bật để máy dịch app này"</string>
+    <string name="local_on_off_summary_on">"Chữ trong app được máy dịch khi chạy"</string>
 
-    <string name="overRide_global">"Ghi đè cài đặt toàn cục"</string>
-    <string name="overRide_global_summary_off">"Đang dùng cài đặt toàn cục cho ứng dụng này. Bật để thay đổi cài đặt chỉ cho ứng dụng này."</string>
-    <string name="overRide_global_summary_on">"Đang dùng cài đặt riêng cho ứng dụng này. Tắt để quay về cài đặt toàn cục."</string>
+    <string name="overRide_global">"Cài đặt riêng cho app này"</string>
+    <string name="overRide_global_summary_off">"Tắt: theo tab Cài đặt dịch"</string>
+    <string name="overRide_global_summary_on">"Bật: các mục bên dưới chỉ áp dụng cho app này"</string>
 
-    <string name="clear_cache">"Nhấn để xóa bộ nhớ đệm bản dịch"</string>
-    <string name="clear_cache_summary">"Nhấn để xóa bộ nhớ đệm bản dịch của ứng dụng. Dùng sau khi đổi cài đặt dịch hoặc khi ứng dụng không khởi động đúng."</string>
+    <string name="clear_cache">"Xoá bộ nhớ đệm dịch"</string>
+    <string name="clear_cache_summary">"Có hiệu lực ở lần mở app tiếp theo"</string>
     <string name="clear_cache_provider">"Bộ nhớ đệm bản dịch sẽ được xóa vì dịch vụ dịch đã thay đổi."</string>
     <string name="Automatic_google">"Tự động (Google)"</string>
     <string name="Afrikaans_google">"Tiếng Afrikaans"</string>
@@ -256,7 +231,6 @@
     <string name="alltrans_settings">"Cài đặt ReAllTrans"</string>
     <string name="pref_cat_alibaba_defaults">"Ứng dụng Alibaba (mặc định cho mọi ứng dụng)"</string>
     <string name="force_stop">"Buộc dừng &amp; mở lại"</string>
-    <string name="force_stop_summary">"Áp dụng ngay cài đặt vừa đổi: dừng ứng dụng rồi mở lại."</string>
     <string name="force_stop_done">"Đã khởi động lại ứng dụng."</string>
     <string name="force_stop_failed">"Không dừng được ứng dụng: %1$s. Hãy bật phạm vi System Framework rồi khởi động lại máy, hoặc cấp quyền root."</string>
     <string name="pref_cat_appearance">"Giao diện"</string>
@@ -266,7 +240,7 @@
     <string name="theme_light">"Sáng"</string>
     <string name="theme_dark">"Tối"</string>
     <string name="dynamic_color">"Màu động"</string>
-    <string name="dynamic_color_summary">"Dùng màu theo hình nền (Android 12+)."</string>
+    <string name="dynamic_color_summary">"Dùng màu từ hình nền"</string>
     <string name="pref_cat_status">"Trạng thái module"</string>
     <string name="status_framework">"Framework"</string>
     <string name="status_framework_active">"Đang hoạt động: %1$s. Phạm vi System Framework đang chạy."</string>
@@ -283,7 +257,6 @@
     <string name="status_root_tap">"Chạm để kiểm tra (trình quản lý root có thể hỏi cấp quyền)."</string>
     <string name="status_root_yes">"ReAllTrans đã được cấp quyền root."</string>
     <string name="status_root_no">"Không có root hoặc chưa được cấp quyền."</string>
-    <string name="pref_cat_data">"Dữ liệu"</string>
     <string name="clear_all_cache">"Xoá toàn bộ bộ nhớ đệm dịch"</string>
     <string name="clear_all_cache_summary">"Mỗi ứng dụng sẽ xoá bản dịch đã lưu ở lần khởi động tiếp theo."</string>
     <string name="clear_all_cache_done">"Đã yêu cầu xoá bộ nhớ đệm cho %1$d ứng dụng. Khởi động lại chúng để áp dụng."</string>
@@ -309,9 +282,6 @@
     <string name="app_language_not_declared">"Ứng dụng này không khai báo ngôn ngữ với Android (không có localeConfig), nên Android không cho đổi ngôn ngữ riêng."</string>
     <string name="app_language_parse_failed">"Danh sách ngôn ngữ (localeConfig) của ứng dụng bị lỗi, nên Android không cho đổi ngôn ngữ riêng."</string>
     <string name="app_language_check_failed">"Không kiểm tra được ngôn ngữ của ứng dụng: %1$s"</string>
-    <string name="scope_title">"Phạm vi LSPosed"</string>
-    <string name="scope_in">"Ứng dụng đã nằm trong phạm vi của ReAllTrans."</string>
-    <string name="scope_not_in">"Chưa nằm trong phạm vi của ReAllTrans: không dịch được. Chạm để yêu cầu thêm."</string>
     <string name="scope_no_service">"Chưa kết nối dịch vụ Xposed; hãy mở LSPosed để kiểm tra phạm vi."</string>
     <string name="scope_requested">"Đã gửi yêu cầu thêm phạm vi. Hãy xác nhận trong thông báo hoặc hộp thoại của framework."</string>
     <string name="scope_approved">"Đã thêm %1$s vào phạm vi. Mở lại ứng dụng để bắt đầu dịch."</string>
@@ -347,4 +317,29 @@
     <string name="in_process_warning_message">"Chính ứng dụng đang được dịch sẽ gửi chữ tới Google hoặc Microsoft:\n\n- Lưu lượng được tính cho ứng dụng đó, và tường lửa hoặc VPN của ứng dụng đó được áp dụng (bị chặn thì dùng ReAllTrans).\n- Ứng dụng dùng thêm vài MB bộ nhớ.\n- Ứng dụng có kiểm tra bảo mật chặt (ngân hàng, ví, một số game) có thể phát hiện kết nối lạ. Hãy tắt mục này cho chúng, hoặc không dịch chúng.\n\nNội dung gửi đi và dịch vụ nhận vẫn như trước. VietPhrase luôn chạy trong ReAllTrans."</string>
     <string name="in_process_warning_ok">"Bật"</string>
     <string name="in_process_warning_cancel">"Huỷ"</string>
+    <string name="pref_cat_service">"Dịch vụ &amp; ngôn ngữ"</string>
+    <string name="pref_cat_text">"Chữ được dịch"</string>
+    <string name="pref_cat_speed">"Tốc độ &amp; độ trễ"</string>
+    <string name="pref_cat_debug">"Nâng cao &amp; gỡ lỗi"</string>
+    <string name="pref_cat_backup">"Sao lưu"</string>
+    <string name="pref_cat_app_language_summary">"Bản dịch có sẵn của app, không qua máy dịch. Không dùng cùng lúc với dịch."</string>
+    <string name="setText_summary">"Nhãn, nút và chữ khác trong app"</string>
+    <string name="setHint_summary">"Chữ xám trong ô nhập còn trống"</string>
+    <string name="webView_summary">"Trang web hiện trong app. Đôi khi không dịch được"</string>
+    <string name="notif_summary">"Có thể làm vài app bị lỗi"</string>
+    <string name="extended_view_translation_summary">"Cả chữ không qua setText (layout, view tự vẽ). Tắt nếu app bị lỗi"</string>
+    <string name="scroll_summary">"Chữ không vừa sẽ cuộn thay vì bị cắt “…”"</string>
+    <string name="caching_summary">"Nhanh hơn, ít truy vấn mạng hơn. Tắt nếu app chạy không ổn định"</string>
+    <string name="delay_value">"%1$s ms · đặt 1000–5000 nếu app bị treo"</string>
+    <string name="delay_webview_value">"%1$s ms · 0 là nhanh nhất, 3000–5000 nếu còn chỗ chưa dịch"</string>
+    <string name="debug_summary">"Ghi log vào logcat để báo lỗi. Làm app chậm hơn"</string>
+    <string name="header_mode_translating">"Đang dịch"</string>
+    <string name="header_mode_built_in">"Ngôn ngữ có sẵn: %1$s"</string>
+    <string name="header_mode_off">"Không dịch"</string>
+    <string name="header_scope_in">"Trong phạm vi LSPosed"</string>
+    <string name="header_scope_out">"Ngoài phạm vi · chạm để thêm"</string>
+    <string name="header_scope_not_needed">"Không cần phạm vi"</string>
+    <string name="header_scope_unknown">"Chưa rõ phạm vi · chưa kết nối LSPosed"</string>
+    <string name="list_section_set_up">"Đã thiết lập"</string>
+    <string name="list_section_other">"Ứng dụng khác"</string>
 </resources>

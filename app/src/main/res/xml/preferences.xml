@@ -1,192 +1,166 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Translation" tab: defaults for every app. Keys are read by the hooks in the
+  target apps (remote preferences): never rename them.
+-->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <SwitchPreference
-        app:iconSpaceReserved="false"
+    <akhil.alltrans.MainSwitchPreference
         app:key="Enabled"
+        app:defaultValue="true"
         app:title="@string/master_on_off"
         app:summaryOn="@string/master_on_off_summary_on"
-        app:summaryOff="@string/master_on_off_summary_off"
-        app:defaultValue="true" />
+        app:summaryOff="@string/master_on_off_summary_off" />
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/pref_cat_translate_settings"
-        app:allowDividerAbove="true">
+    <PreferenceCategory app:title="@string/pref_cat_service">
 
         <ListPreference
-            app:iconSpaceReserved="false"
             app:key="TranslatorProvider"
+            app:icon="@drawable/ic_m_cloud"
             app:title="@string/translator_provider"
-            app:summary="@string/translator_provider_summary"
             app:entries="@array/translator_provider_entries"
             app:entryValues="@array/translator_provider_values"
-            app:defaultValue="g"
-            app:useSimpleSummaryProvider="true"
-            android:layout="@layout/preference_material_item" />
+            app:defaultValue="g" />
 
         <ListPreference
-            app:iconSpaceReserved="false"
             app:key="TranslateFromLanguage"
+            app:icon="@drawable/ic_m_input"
             app:title="@string/transFrom"
-            app:summary="@string/transFrom_summary"
             app:entries="@array/languageNamesGoogle"
             app:entryValues="@array/languageCodesGoogle"
             app:defaultValue="auto"
-            app:useSimpleSummaryProvider="true"
-            android:layout="@layout/preference_material_item" />
+            app:useSimpleSummaryProvider="true" />
 
         <ListPreference
-            app:iconSpaceReserved="false"
             app:key="TranslateToLanguage"
+            app:icon="@drawable/ic_m_translate"
             app:title="@string/transTo"
-            app:summary="@string/transTo_summary"
             app:entries="@array/languageNamesGoogle"
             app:entryValues="@array/languageCodesGoogle"
             app:defaultValue="vi"
-            app:useSimpleSummaryProvider="true"
-            android:layout="@layout/preference_material_item" />
+            app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/pref_cat_troubleshooting_info"
-        app:allowDividerAbove="true">
+    <PreferenceCategory app:title="@string/pref_cat_text">
 
-        <SwitchPreference
-            app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat
+            app:key="SetText"
+            app:icon="@drawable/ic_m_text_fields"
+            app:defaultValue="true"
+            app:title="@string/setText"
+            app:summary="@string/setText_summary" />
+
+        <SwitchPreferenceCompat
+            app:key="SetHint"
+            app:icon="@drawable/ic_m_edit_note"
+            app:defaultValue="true"
+            app:title="@string/setHint"
+            app:summary="@string/setHint_summary" />
+
+        <SwitchPreferenceCompat
+            app:key="LoadURL"
+            app:icon="@drawable/ic_m_web"
+            app:defaultValue="true"
+            app:title="@string/webView"
+            app:summary="@string/webView_summary" />
+
+        <SwitchPreferenceCompat
+            app:key="Notif"
+            app:icon="@drawable/ic_m_notifications"
+            app:defaultValue="true"
+            app:title="@string/notif"
+            app:summary="@string/notif_summary" />
+
+        <SwitchPreferenceCompat
+            app:key="ExtendedViewTranslation"
+            app:icon="@drawable/ic_m_extension"
+            app:defaultValue="true"
+            app:title="@string/extended_view_translation"
+            app:summary="@string/extended_view_translation_summary" />
+
+        <SwitchPreferenceCompat
             app:key="Scroll"
+            app:icon="@drawable/ic_m_swap_horiz"
+            app:defaultValue="false"
             app:title="@string/scroll"
-            app:summaryOn="@string/scroll_summary_on"
-            app:summaryOff="@string/scroll_summary_off"
-            app:defaultValue="false" />
-
-        <EditTextPreference
-            app:iconSpaceReserved="false"
-            app:key="Delay"
-            app:title="@string/delay"
-            app:summary="@string/delay_summary"
-            app:defaultValue="@integer/default_delay"
-            app:useSimpleSummaryProvider="true"
-            android:inputType="number"
-            android:layout="@layout/preference_material_item" />
-
-        <EditTextPreference
-            app:iconSpaceReserved="false"
-            app:key="DelayWebView"
-            app:title="@string/delay_webview"
-            app:summary="@string/delay_webview_summary"
-            app:defaultValue="@integer/default_delay_webview"
-            app:useSimpleSummaryProvider="true"
-            android:inputType="number"
-            android:layout="@layout/preference_material_item" />
+            app:summary="@string/scroll_summary" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/pref_cat_alibaba_defaults"
-        app:allowDividerAbove="true">
+    <PreferenceCategory app:title="@string/pref_cat_speed">
 
-        <SwitchPreference
-            app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat
+            app:key="InProcessTranslate"
+            app:icon="@drawable/ic_m_bolt"
+            app:defaultValue="true"
+            app:title="@string/in_process"
+            app:summaryOn="@string/in_process_summary_on"
+            app:summaryOff="@string/in_process_summary_off" />
+
+        <SwitchPreferenceCompat
+            app:key="Cache"
+            app:icon="@drawable/ic_m_cached"
+            app:defaultValue="true"
+            app:title="@string/caching"
+            app:summary="@string/caching_summary" />
+
+        <EditTextPreference
+            app:key="Delay"
+            app:icon="@drawable/ic_m_timer"
+            app:defaultValue="@integer/default_delay"
+            app:title="@string/delay"
+            android:inputType="number" />
+
+        <EditTextPreference
+            app:key="DelayWebView"
+            app:icon="@drawable/ic_m_hourglass_empty"
+            app:defaultValue="@integer/default_delay_webview"
+            app:title="@string/delay_webview"
+            android:inputType="number" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_alibaba_defaults">
+
+        <SwitchPreferenceCompat
             app:key="AlibabaOptimize"
+            app:icon="@drawable/ic_m_shopping_bag"
+            app:defaultValue="true"
             app:title="@string/alibaba_optimize"
             app:summaryOn="@string/alibaba_optimize_summary_on"
-            app:summaryOff="@string/alibaba_optimize_summary_off"
-            app:defaultValue="true" />
+            app:summaryOff="@string/alibaba_optimize_summary_off" />
 
-        <SwitchPreference
-            app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat
             app:key="SafeMode"
+            app:icon="@drawable/ic_m_shield"
             app:dependency="AlibabaOptimize"
             app:disableDependentsState="true"
+            app:defaultValue="true"
             app:title="@string/safe_mode"
             app:summaryOn="@string/safe_mode_summary_on"
-            app:summaryOff="@string/safe_mode_summary_off"
-            app:defaultValue="true" />
+            app:summaryOff="@string/safe_mode_summary_off" />
 
-        <SwitchPreference
-            app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat
             app:key="MtopTranslate"
+            app:icon="@drawable/ic_m_data_object"
             app:dependency="SafeMode"
+            app:defaultValue="false"
             app:title="@string/mtop_translate"
             app:summaryOn="@string/mtop_translate_summary_on"
-            app:summaryOff="@string/mtop_translate_summary_off"
-            app:defaultValue="false" />
+            app:summaryOff="@string/mtop_translate_summary_off" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/pref_cat_advanced_settings"
-        app:allowDividerAbove="true">
+    <PreferenceCategory app:title="@string/pref_cat_debug">
 
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:key="SetText"
-            app:title="@string/setText"
-            app:summaryOn="@string/setText_summary_on"
-            app:summaryOff="@string/setText_summary_off"
-            app:defaultValue="true" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:key="SetHint"
-            app:title="@string/setHint"
-            app:summaryOn="@string/setHint_summary_on"
-            app:summaryOff="@string/setHint_summary_off"
-            app:defaultValue="true" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:defaultValue="true"
-            app:key="InProcessTranslate"
-            app:summaryOff="@string/in_process_summary_off"
-            app:summaryOn="@string/in_process_summary_on"
-            app:title="@string/in_process" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:key="ExtendedViewTranslation"
-            app:title="@string/extended_view_translation"
-            app:summaryOn="@string/extended_view_translation_summary_on"
-            app:summaryOff="@string/extended_view_translation_summary_off"
-            app:defaultValue="true" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:key="LoadURL"
-            app:title="@string/webView"
-            app:summaryOn="@string/webView_summary_on"
-            app:summaryOff="@string/webView_summary_off"
-            app:defaultValue="true" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:key="Notif"
-            app:title="@string/notif"
-            app:summaryOn="@string/notif_summary_on"
-            app:summaryOff="@string/notif_summary_off"
-            app:defaultValue="true" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
-            app:key="Cache"
-            app:title="@string/caching"
-            app:summaryOn="@string/caching_summary_on"
-            app:summaryOff="@string/caching_summary_off"
-            app:defaultValue="true" />
-
-        <SwitchPreference
-            app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat
             app:key="Debug"
+            app:icon="@drawable/ic_m_bug_report"
+            app:defaultValue="false"
             app:title="@string/debug"
-            app:summaryOn="@string/debug_summary_on"
-            app:summaryOff="@string/debug_summary_off"
-            app:defaultValue="false" />
+            app:summary="@string/debug_summary" />
 
     </PreferenceCategory>
 

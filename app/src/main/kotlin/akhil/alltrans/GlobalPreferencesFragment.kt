@@ -5,11 +5,10 @@ import android.util.Log
 import android.widget.Toast
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import java.text.Collator
 import java.util.TreeMap
 
-class GlobalPreferencesFragment : PreferenceFragmentCompat() {
+class GlobalPreferencesFragment : M3PreferenceFragment() {
     private fun configureTranslatorProviderPreference(preference: ListPreference?) {
         preference ?: return
         preference.entries = resources.getTextArray(R.array.translatorProviderNames)
@@ -198,6 +197,8 @@ class GlobalPreferencesFragment : PreferenceFragmentCompat() {
 
         updateLanguageLists(translatorProvider?.value, translateFromLanguage, translateToLanguage)
         InProcessWarning.attach(findPreference("InProcessTranslate"))
+        delaySummary(findPreference("Delay"), R.string.delay_value)
+        delaySummary(findPreference("DelayWebView"), R.string.delay_webview_value)
 
         translateFromLanguage?.setOnPreferenceChangeListener { _, _ ->
             requestCacheClear()

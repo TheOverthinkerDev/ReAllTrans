@@ -153,6 +153,8 @@ class AppListFragment : Fragment(), SearchableFragment {
     }
 
     internal class ViewHolder {
+        var section: TextView? = null
+        var card: View? = null
         var textView: TextView? = null
         var textView2: TextView? = null
         var imageView: ImageView? = null
@@ -235,6 +237,31 @@ class AppListFragment : Fragment(), SearchableFragment {
             return com.google.android.material.color.MaterialColors.getColor(context, attr, android.graphics.Color.GRAY)
         }
 
+        /** Set-up apps first, then the rest: two rounded groups, each with a heading. */
+        private fun inSetUpGroup(position: Int): Boolean? {
+            if (position < 0 || position >= count) return null
+            val pkg = getItem(position)?.packageName ?: return null
+            return AppConfig.mode(context, pkg) != AppConfig.Mode.NONE || AppConfig.isWaitingForScope(pkg)
+        }
+
+        private fun bindGroup(holder: ViewHolder, row: View, position: Int) {
+            val group = inSetUpGroup(position)
+            val first = position == 0 || inSetUpGroup(position - 1) != group
+            val last = position == count - 1 || inSetUpGroup(position + 1) != group
+            holder.section?.apply {
+                visibility = if (first) View.VISIBLE else View.GONE
+                setText(if (group == true) R.string.list_section_set_up else R.string.list_section_other)
+            }
+            row.setPadding(0, if (first) 0 else dp(context, 2), 0, 0)
+            val big = dp(context, 20).toFloat()
+            val small = dp(context, 4).toFloat()
+            holder.card?.background = roundedBackground(
+                context,
+                androidx.appcompat.content.res.AppCompatResources.getColorStateList(context, R.color.group_card),
+                if (first) big else small, if (last) big else small
+            )
+        }
+
         /** Package name, plus the built-in language or a missing-scope warning. */
         private fun statusLine(pkg: String): String {
             val parts = mutableListOf<String>()
@@ -257,6 +284,8 @@ class AppListFragment : Fragment(), SearchableFragment {
             if (convertView == null) {
                 currentView = inflater.inflate(R.layout.list_item, parent, false)
                 viewHolder = ViewHolder()
+                viewHolder.section = currentView.findViewById(R.id.section)
+                viewHolder.card = currentView.findViewById(R.id.card)
                 viewHolder.textView = currentView.findViewById(R.id.firstLine)
                 viewHolder.textView2 = currentView.findViewById(R.id.secondLine)
                 viewHolder.imageView = currentView.findViewById(R.id.icon)
@@ -268,6 +297,7 @@ class AppListFragment : Fragment(), SearchableFragment {
             }
 
             val currentAppInfo = getItem(position)
+            bindGroup(viewHolder, currentView, position)
 
             if (currentAppInfo != null) {
                 val packageName = currentAppInfo.packageName ?: ""

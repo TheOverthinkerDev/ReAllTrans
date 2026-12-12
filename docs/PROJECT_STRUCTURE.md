@@ -35,6 +35,7 @@ Một module Android ứng dụng (`app`), viết bằng Kotlin. Mã nguồn n�
 | `GlobalPreferencesFragment.kt` | Cài đặt dịch chung |
 | `AppSettingsFragment.kt`, `AppSettings.kt` | Cài đặt của ReAllTrans, trạng thái module, sao lưu, thử dịch, credits |
 | `LockablePreferences.kt` | Mục cài đặt có thể khoá (xám nhưng vẫn báo lý do khi chạm) |
+| `M3Preferences.kt` | Giao diện Material 3 cho các màn cài đặt: nhóm bo tròn, hộp thoại M3, công tắc chính, thẻ đầu trang của từng app |
 | `GtransProvider.kt`, `EdgeProvider.kt`, `VietPhraseProvider.kt` | Dịch vụ dịch Google, Microsoft, VietPhrase |
 | `VietPhraseTranslator.kt`, `VietPhraseTranslationEngine.kt`, `VietPhraseRuleEngine.kt` | Bộ dịch VietPhrase |
 | `SharedPrefProvider.kt` | Cách truyền cài đặt dự phòng khi framework không có remote preferences |
@@ -44,6 +45,8 @@ Một module Android ứng dụng (`app`), viết bằng Kotlin. Mã nguồn n�
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `app/src/main/res/xml/` | Các màn hình cài đặt, danh sách ngôn ngữ của ReAllTrans |
+| `app/src/main/res/values*/colors.xml`, `themes.xml` | Theme Material 3 sáng/tối (sinh từ màu xanh của icon bằng material-color-utilities); màu động thay các màu này khi bật |
+| `app/src/main/res/drawable/ic_m_*.xml` | Icon Material (bộ outlined, Apache-2.0) cho các mục cài đặt |
 | `app/src/main/res/values*/strings.xml` | Chữ giao diện: tiếng Anh, Việt, Trung giản thể, Trung phồn thể |
 | `app/src/main/assets/vietphrase/` | Từ điển và quy tắc VietPhrase |
 | `app/src/main/resources/META-INF/xposed/` | Khai báo module cho libxposed: lớp điểm vào, API tối thiểu, phạm vi mặc định |

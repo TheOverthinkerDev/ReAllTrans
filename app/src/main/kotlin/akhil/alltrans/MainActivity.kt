@@ -86,9 +86,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppSettings.applyTheme(this)
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         AppSettings.applyDynamicColor(this)
+        // After super.onCreate so the bar icons follow the app's own light/dark choice.
+        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
         initializeViews()
@@ -128,6 +129,22 @@ class MainActivity : AppCompatActivity() {
     private fun setupDebugMode() {
         val settings = getSharedPreferences("AllTransPref", MODE_PRIVATE)
         Utils.Debug = settings.getBoolean("Debug", false)
+    }
+
+    /** An app's page is open (label) or closed (null): its name as title, an Up arrow, no search. */
+    fun showAppPage(label: CharSequence?) {
+        appPageOpen = label != null
+        supportActionBar?.setDisplayHomeAsUpEnabled(appPageOpen)
+        if (label != null) supportActionBar?.title = label
+        else updateToolbarTitleForType(viewModel.currentFragmentType.value)
+        invalidateOptionsMenu()
+    }
+
+    private var appPageOpen = false
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 
     private fun updateToolbarTitleForType(fragmentType: MainViewModel.FragmentType) {
@@ -236,7 +253,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         Utils.debugLog("MainActivity: onCreateOptionsMenu called. Current fragment type: ${viewModel.currentFragmentType.value}")
-        if (viewModel.currentFragmentType.value == MainViewModel.FragmentType.APPS) {
+        if (viewModel.currentFragmentType.value == MainViewModel.FragmentType.APPS && !appPageOpen) {
             menuInflater.inflate(R.menu.main_activity_menu, menu)
             MenuCompat.setGroupDividerEnabled(menu, true)
 
@@ -309,7 +326,9 @@ class MainActivity : AppCompatActivity() {
     private fun applyWindowInsets() {
         val containerView = findViewById<androidx.constraintlayout.widget.ConstraintLayout>(R.id.main_container)
         ViewCompat.setOnApplyWindowInsetsListener(containerView) { _, windowInsets ->
-            val systemBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val systemBarInsets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
             appBarLayout.updatePadding(
                 top = systemBarInsets.top,
                 left = systemBarInsets.left,
@@ -339,10 +358,11 @@ class MainActivity : AppCompatActivity() {
                     navigateToFragmentType(MainViewModel.FragmentType.APPS, true) // true para selecionar o item na BottomNav
                 } else {
                     Utils.debugLog("MainActivity: Back pressed - allowing super.onBackPressed.")
-                    if (isEnabled) { // Necessário para o callback do OnBackPressedDispatcher
-                        isEnabled = false
-                        onBackPressedDispatcher.onBackPressed() // Chama o comportamento padrão
-                    }
+                    // Let the next handler act (pop an app's page, or leave the app),
+                    // then take back presses again.
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
                 }
             }
         })

@@ -14,7 +14,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 import java.io.File
@@ -23,7 +22,7 @@ import java.util.Date
 import java.util.Locale
 
 /** "AllTrans" tab: settings of the app itself, module status, data tools, about. */
-class AppSettingsFragment : PreferenceFragmentCompat() {
+class AppSettingsFragment : M3PreferenceFragment() {
 
     private val main = Handler(Looper.getMainLooper())
     private var serviceObserver: ((io.github.libxposed.service.XposedService?) -> Unit)? = null
@@ -76,9 +75,13 @@ class AppSettingsFragment : PreferenceFragmentCompat() {
             )
             true
         }
-        findPreference<Preference>(AppSettings.KEY_DYNAMIC_COLOR)?.setOnPreferenceChangeListener { _, _ ->
-            main.post { activity?.recreate() }
-            true
+        findPreference<Preference>(AppSettings.KEY_DYNAMIC_COLOR)?.apply {
+            // Wallpaper colours need Android 12+; hide the switch where it would do nothing.
+            isVisible = com.google.android.material.color.DynamicColors.isDynamicColorAvailable()
+            setOnPreferenceChangeListener { _, _ ->
+                main.post { activity?.recreate() }
+                true
+            }
         }
     }
 
@@ -94,6 +97,7 @@ class AppSettingsFragment : PreferenceFragmentCompat() {
         val pref = findPreference<Preference>("StatusBackground") ?: return
         val allowed = AppConfig.isBackgroundAllowed(requireContext())
         pref.summary = getString(if (allowed) R.string.status_background_ok else R.string.status_background_blocked)
+        pref.setIcon(if (allowed) R.drawable.ic_m_battery_saver else R.drawable.ic_m_warning_amber)
         pref.setOnPreferenceClickListener {
             if (!allowed) AppConfig.requestBackground(requireContext())
             true
@@ -109,12 +113,14 @@ class AppSettingsFragment : PreferenceFragmentCompat() {
                 if (service != null) {
                     // libxposed/service: framework identity and this module's scope.
                     val scope = runCatching { service.scope }.getOrNull().orEmpty()
+                    framework?.setIcon(R.drawable.ic_m_check_circle)
                     framework?.summary = getString(R.string.status_framework_active, RemotePrefs.describe(service)) +
                         "\n" + getString(R.string.status_scope, scope.size, scope.joinToString())
                     settingsSync?.summary = getString(
                         if (RemotePrefs.remoteSupported) R.string.status_sync_remote else R.string.status_sync_provider
                     )
                 } else {
+                    framework?.setIcon(R.drawable.ic_m_warning_amber)
                     framework?.summary = getString(R.string.status_framework_inactive)
                     settingsSync?.summary = getString(R.string.status_sync_none)
                 }

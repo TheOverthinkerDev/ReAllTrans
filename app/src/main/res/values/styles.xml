@@ -1,35 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
-    <!-- Estilo para a BottomNavigationView (M3) -->
-    <style name="Widget.App.BottomNavigationView.M3" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <!-- Ajustes opcionais aqui se necessário, por exemplo:
-        <item name="itemIconTint">@color/bottom_nav_item_color_selector_m3</item>
-        <item name="itemTextColor">@color/bottom_nav_item_color_selector_m3</item>
-        <item name="itemActiveIndicatorColor">?attr/colorSecondaryContainer</item>
-        -->
-    </style>
-
-    <!-- Seus estilos de Toolbar -->
-    <style name="ToolBarStyle" parent="ToolBarStyle.Base" />
-    <style name="ToolBarStyle.Base" parent="">
-        <item name="popupTheme">@style/ThemeOverlay.Material3.Light</item>
-        <item name="theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
-    </style>
-    <style name="ToolBarStyle.Event" parent="ToolBarStyle">
-        <item name="titleTextAppearance">@style/TextAppearance.Widget.Event.Toolbar.Title</item>
-    </style>
-    <style name="TextAppearance.Widget.Event.Toolbar.Title" parent="TextAppearance.Material3.ActionBar.Title">
-        <item name="android:textColor">?attr/colorOnPrimary</item>
+    <!--
+      AndroidX Preference styled as Material 3 settings: rows are drawn as
+      rounded groups by M3PreferenceFragment, these styles only pick the layouts.
+    -->
+    <style name="PreferenceThemeOverlay.ReAllTrans" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/Preference.ReAllTrans</item>
+        <item name="dialogPreferenceStyle">@style/Preference.ReAllTrans.Dialog</item>
+        <item name="editTextPreferenceStyle">@style/Preference.ReAllTrans.EditText</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.ReAllTrans.Switch</item>
+        <item name="preferenceCategoryStyle">@style/Preference.ReAllTrans.Category</item>
     </style>
 
-    <!-- Estilos da TabLayout -->
-    <style name="CustomTabLayoutStyle" parent="Widget.Material3.TabLayout">
-        <item name="tabTextAppearance">@style/CustomTabTexStyle</item>
+    <style name="Preference.ReAllTrans" parent="Preference.Material">
+        <item name="android:layout">@layout/m3_preference</item>
+        <item name="iconSpaceReserved">false</item>
     </style>
-    <style name="CustomTabTexStyle" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:textColor">@color/tab_text_color_selector_m3</item>
-        <item name="textAllCaps">false</item>
+
+    <style name="Preference.ReAllTrans.Dialog" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/m3_preference</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.ReAllTrans.EditText" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/m3_preference</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.ReAllTrans.Switch" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/m3_preference</item>
+        <item name="android:widgetLayout">@layout/m3_preference_switch</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.ReAllTrans.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/m3_preference_category</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <!-- Status chips in the per-app header. -->
+    <style name="Widget.ReAllTrans.StatusChip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipMinHeight">32dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="android:layout_marginEnd">8dp</item>
     </style>
 
 </resources>

@@ -8,12 +8,12 @@ import android.util.Log
 import android.widget.Toast
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.SwitchPreference
+import androidx.preference.PreferenceCategory
+import androidx.preference.TwoStatePreference
 import java.text.Collator
 import java.util.TreeMap
 
-class LocalPreferenceFragment : PreferenceFragmentCompat() {
+class LocalPreferenceFragment : M3PreferenceFragment() {
     var applicationInfo: ApplicationInfo? = null
     private var globalSettings: SharedPreferences? = null
 
@@ -206,9 +206,9 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
         val isGloballyEnabled = globalSettings?.contains(applicationInfo!!.packageName) ?: false
         val overrideEnabled = localPrefs?.getBoolean("OverRide", false) ?: false
 
-        findPreference<SwitchPreference>("LocalEnabled")?.isChecked = isGloballyEnabled
+        findPreference<TwoStatePreference>("LocalEnabled")?.isChecked = isGloballyEnabled
         translationOn = isGloballyEnabled
-        findPreference<SwitchPreference>("OverRide")?.isChecked = overrideEnabled
+        findPreference<TwoStatePreference>("OverRide")?.isChecked = overrideEnabled
 
         enableLocalPrefs(overrideEnabled)
 
@@ -220,7 +220,7 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
 
         // [override] is passed in: inside OverRide's change listener the switch
         // still holds its old value, so reading isChecked there inverted the state.
-        fun refreshLanguageLists(override: Boolean = findPreference<SwitchPreference>("OverRide")?.isChecked == true) {
+        fun refreshLanguageLists(override: Boolean = findPreference<TwoStatePreference>("OverRide")?.isChecked == true) {
             val localOverrideEnabled = override
             updateLanguageLists(
                 translatorProvider?.value,
@@ -237,7 +237,7 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
                 newProvider,
                 translateFromLanguage,
                 translateToLanguage,
-                findPreference<SwitchPreference>("OverRide")?.isChecked == true
+                findPreference<TwoStatePreference>("OverRide")?.isChecked == true
             )
             if (oldProvider != newProvider) {
                 requestCacheClear(localPrefs, applicationInfo?.packageName)
@@ -248,7 +248,7 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
 
         refreshLanguageLists()
 
-        findPreference<SwitchPreference>("OverRide")?.setOnPreferenceChangeListener { _, newValue ->
+        findPreference<TwoStatePreference>("OverRide")?.setOnPreferenceChangeListener { _, newValue ->
             val override = newValue as Boolean
             enableLocalPrefs(override)
             refreshLanguageLists(override)
@@ -256,6 +256,8 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
         }
 
         InProcessWarning.attach(findPreference("InProcessTranslate"))
+        delaySummary(findPreference("Delay"), R.string.delay_value)
+        delaySummary(findPreference("DelayWebView"), R.string.delay_webview_value)
 
         findPreference<Preference>("ClearCache")?.setOnPreferenceClickListener { preference ->
             localPrefs?.edit()
@@ -274,6 +276,7 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
             true
         }
 
+        setupHeader(applicationInfo!!)
         setupAppLanguage(applicationInfo!!.packageName)
         setupForceStop(applicationInfo!!.packageName)
 
@@ -282,8 +285,12 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
         // Alibaba apps follow the global default; for others it is off.
         val pkgName = applicationInfo!!.packageName
         val alibaba = AppConfig.isAlibabaApp(pkgName)
+        if (!alibaba) {
+            // Rarely needed outside Alibaba apps: keep the group folded behind "Advanced".
+            findPreference<PreferenceCategory>("AlibabaCategory")?.initialExpandedChildrenCount = 0
+        }
         for ((key, default) in listOf("AlibabaOptimize" to true, "SafeMode" to true, "MtopTranslate" to false)) {
-            findPreference<SwitchPreference>(key)?.apply {
+            findPreference<TwoStatePreference>(key)?.apply {
                 val effectiveDefault = if (key == "AlibabaOptimize" && !alibaba) false
                     else globalSettings?.getBoolean(key, default) ?: default
                 isChecked = localPrefs?.getBoolean(key, effectiveDefault) ?: effectiveDefault
@@ -294,19 +301,16 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
 
-        setupScope(pkgName)
-
-        findPreference<SwitchPreference>("LocalEnabled")?.setOnPreferenceChangeListener { pref, newValue ->
+        findPreference<TwoStatePreference>("LocalEnabled")?.setOnPreferenceChangeListener { pref, newValue ->
             val enabled = newValue as Boolean
             if (enabled) {
                 // On only once the app is in the LSPosed scope; the switch flips
                 // back if the scope request is denied or not answered in time.
                 AppConfig.enableTranslation(requireContext(), pkgName) { ok ->
                     if (!isAdded) return@enableTranslation
-                    (pref as SwitchPreference).isChecked = ok
+                    (pref as TwoStatePreference).isChecked = ok
                     translationOn = ok
-                    refreshScope(pkgName)
-                    updateLocks()
+                    updateLocks() // also refreshes the header
                 }
             } else {
                 AppConfig.setTranslation(requireContext(), pkgName, false)
@@ -353,51 +357,76 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
             if (builtIn && !translationOn) getString(R.string.lock_translation_built_in) else null
         appLanguagePref?.lockedMessage =
             if (translationOn && !builtIn && appLanguageSupported) getString(R.string.lock_built_in_translation) else null
+        refreshHeader()
     }
 
-    // ------------------------------------------------------------------ scope
+    // ----------------------------------------------------------------- header
 
-    private fun setupScope(pkg: String) {
-        val pref = findPreference<Preference>("Scope") ?: return
-        pref.setOnPreferenceClickListener {
-            AppConfig.requestScopeIfNeeded(requireContext(), pkg)
-            true
+    private fun setupHeader(info: ApplicationInfo) {
+        val header = findPreference<AppHeaderPreference>("AppHeader") ?: return
+        val pm = requireContext().packageManager
+        header.appLabel = pm.getApplicationLabel(info)
+        header.appIcon = pm.getApplicationIcon(info)
+        header.packageName = info.packageName
+        refreshHeader()
+    }
+
+    /** What is in effect for the app, and whether its LSPosed scope fits that. */
+    private fun refreshHeader() {
+        if (!isAdded) return
+        val header = findPreference<AppHeaderPreference>("AppHeader") ?: return
+        val pkg = applicationInfo?.packageName ?: return
+        val requestScope = { AppConfig.requestScopeIfNeeded(requireContext(), pkg) }
+        val builtIn = currentAppLocale?.takeIf { it.isNotEmpty() }
+        val waiting = AppConfig.isWaitingForScope(pkg)
+        header.mode = when {
+            translationOn && waiting -> AppHeaderPreference.Status(
+                getString(R.string.list_waiting_scope), R.drawable.ic_m_schedule, AppHeaderPreference.Tone.NEUTRAL)
+            translationOn -> AppHeaderPreference.Status(
+                getString(R.string.header_mode_translating), R.drawable.ic_m_translate, AppHeaderPreference.Tone.GOOD)
+            builtIn != null -> AppHeaderPreference.Status(
+                getString(R.string.header_mode_built_in, SystemBridge.displayName(builtIn)),
+                R.drawable.ic_m_language, AppHeaderPreference.Tone.GOOD)
+            else -> AppHeaderPreference.Status(
+                getString(R.string.header_mode_off), R.drawable.ic_m_translate, AppHeaderPreference.Tone.NEUTRAL)
         }
-        refreshScope(pkg)
-    }
-
-    private fun refreshScope(pkg: String) {
-        val pref = findPreference<Preference>("Scope") ?: return
-        pref.summary = getString(
-            when (AppConfig.isInScope(pkg)) {
-                true -> R.string.scope_in
-                false -> R.string.scope_not_in
-                null -> R.string.scope_no_service
-            }
-        )
+        header.scope = when (AppConfig.isInScope(pkg)) {
+            true -> AppHeaderPreference.Status(
+                getString(R.string.header_scope_in), R.drawable.ic_m_check_circle,
+                if (translationOn) AppHeaderPreference.Tone.GOOD else AppHeaderPreference.Tone.NEUTRAL)
+            false -> if (translationOn) AppHeaderPreference.Status(
+                getString(R.string.header_scope_out), R.drawable.ic_m_warning_amber,
+                AppHeaderPreference.Tone.WARNING, requestScope)
+            else AppHeaderPreference.Status(
+                getString(R.string.header_scope_not_needed), R.drawable.ic_m_check_circle, AppHeaderPreference.Tone.NEUTRAL)
+            null -> AppHeaderPreference.Status(
+                getString(R.string.header_scope_unknown), R.drawable.ic_m_error_outline,
+                AppHeaderPreference.Tone.NEUTRAL, requestScope)
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        (activity as? MainActivity)?.showAppPage(applicationInfo?.let { requireContext().packageManager.getApplicationLabel(it) })
         // The user may have approved the scope request in the framework meanwhile.
-        applicationInfo?.packageName?.let { pkg ->
+        if (applicationInfo != null) {
             Thread {
                 AppConfig.refreshScope()
-                android.os.Handler(android.os.Looper.getMainLooper()).post { if (isAdded) refreshScope(pkg) }
+                android.os.Handler(android.os.Looper.getMainLooper()).post { if (isAdded) refreshHeader() }
             }.start()
         }
     }
 
     /** "Force stop & reopen": applies changed settings without going to system settings. */
     private fun setupForceStop(pkg: String) {
-        val pref = findPreference<Preference>("ForceStop") ?: return
-        pref.setOnPreferenceClickListener {
+        val header = findPreference<AppHeaderPreference>("AppHeader") ?: return
+        header.onForceStop = {
             val appContext = requireContext().applicationContext
-            pref.isEnabled = false
+            header.forceStopBusy = true
             Thread {
                 val result = SystemBridge.forceStop(appContext, pkg)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    pref.isEnabled = true
+                    header.forceStopBusy = false
                     if (result.ok) {
                         appContext.packageManager.getLaunchIntentForPackage(pkg)?.let { launch ->
                             launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -412,7 +441,6 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
                     }
                 }
             }.start()
-            true
         }
     }
 
@@ -503,7 +531,7 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
                         if (applied.isNotEmpty()) {
                             // The app shows its own translation: AllTrans hooks are not
                             // needed there any more, so leave its LSPosed scope.
-                            Thread { AppConfig.removeScope(appContext, pkg); main.post { if (isAdded) refreshScope(pkg) } }.start()
+                            Thread { AppConfig.removeScope(appContext, pkg); main.post { if (isAdded) refreshHeader() } }.start()
                         }
                         Toast.makeText(appContext, getString(R.string.app_language_applied, describe(result.value)), Toast.LENGTH_SHORT).show()
                     } else {
@@ -513,6 +541,11 @@ class LocalPreferenceFragment : PreferenceFragmentCompat() {
             }.start()
             false // value is set from the actual result above
         }
+    }
+
+    override fun onPause() {
+        (activity as? MainActivity)?.showAppPage(null)
+        super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
