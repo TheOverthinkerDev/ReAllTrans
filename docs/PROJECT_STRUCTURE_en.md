@@ -66,10 +66,12 @@ Outputs:
 - `app/build/outputs/apk/debug/ReAllTrans-v3.1.1-debug.apk`
 - `app/build/outputs/apk/release/ReAllTrans-v3.1.1.apk`
 
-To sign the release with your own key, set these in `~/.gradle/gradle.properties` (not in the repository's `gradle.properties`) or pass them with `-P`. Without a key the release APK is signed with the debug key and Gradle prints a warning; do not publish that build.
+Releases are signed with ReAllTrans's own key. `app/build.gradle` reads the signing settings from `~/.realltrans-keys/signing.properties` (pass `-PRELEASE_SIGNING_FILE=...` for another path), or from `-P` flags with the same names (that is what CI does). Only ReAllTrans reads that file; do not put these in `~/.gradle/gradle.properties`, which every Gradle project on the machine reads, nor in the repository's `gradle.properties`. Without a key the release APK is signed with the debug key and Gradle prints a warning; do not publish that build.
+
+From the release after 3.1.1 on, official APKs are signed with the certificate `CN=ReAllTrans, O=TheOverthinkerDev`, SHA-256 `5B:39:3E:B1:87:C5:8C:C8:32:E0:B8:85:10:AB:4E:A0:28:B3:70:02:DE:5D:AC:7E:31:16:C9:D0:A4:84:5C:A0`. 3.1.0 and 3.1.1 were signed with a debug key that has been lost, so users of those versions have to uninstall once before installing the new one.
 
 ```properties
-RELEASE_STORE_FILE=/path/to/keystore.jks
+RELEASE_STORE_FILE=C:/Users/<you>/.realltrans-keys/realltrans-release.jks
 RELEASE_STORE_PASSWORD=...
 RELEASE_KEY_ALIAS=...
 RELEASE_KEY_PASSWORD=...
